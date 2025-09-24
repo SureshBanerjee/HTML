@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f7f9;
+    }
+    .sidebar {
+      width: 220px;
+      background: #1f2937;
+      color: white;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      padding-top: 20px;
+    }
+    .sidebar h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .sidebar a {
+      display: block;
+      padding: 12px 20px;
+      color: white;
+      text-decoration: none;
+    }
+    .sidebar a:hover {
+      background: #374151;
+    }
+    .main {
+      margin-left: 220px;
+      padding: 20px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+    }
+    h3 {
+      margin-top: 0;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+    th, td {
+      padding: 8px;
+      text-align: left;
+    }
+    canvas {
+      width: 100%;
+    }
+    .small {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>Admin Dashboard</h2>
+    <a href="#attendance">Students Attendance</a>
+    <a href="#performance">Performance Analytics</a>
+    <a href="#engagement">Engagement Analytics</a>
+    <a href="#reports">Reports</a>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="grid">
+      <!-- Attendance -->
+      <div class="card" id="attendance">
+        <h3>Institution Attendance Overview</h3>
+        <table id="institutionAttendance">
+          <thead>
+            <tr><th>Class/Dept</th><th>Attendance %</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Performance -->
+      <div class="card" id="performance">
+        <h3>Performance by State / Block</h3>
+        <canvas id="statePerformanceChart" width="400" height="180"></canvas>
+        <div class="small">Average grades or performance metrics per institution</div>
+      </div>
+
+      <!-- Engagement -->
+      <div class="card" id="engagement">
+        <h3>Engagement Analytics</h3>
+        <canvas id="engagementChart" width="400" height="180"></canvas>
+        <div class="small">Class-wise & Dept-wise engagement in curriculum activities</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Attendance Data =====
+    const institutionData = [
+      { classDept: '10-Science', attendance: 88 },
+      { classDept: '10-Arts', attendance: 92 },
+      { classDept: '11-Commerce', attendance: 79 },
+      { classDept: '12-Science', attendance: 85 }
+    ];
+    function renderInstitutionAttendance(){
+      const tbody = document.querySelector('#institutionAttendance tbody');
+      tbody.innerHTML = '';
+      institutionData.forEach(d=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML = `<td>${d.classDept}</td><td>${d.attendance}%</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // ===== Performance Chart (State/Block) =====
+    function drawStatePerformance(){
+      const c=document.getElementById('statePerformanceChart');
+      const ctx=c.getContext('2d'); 
+      ctx.clearRect(0,0,c.width,c.height);
+      const data=[72,85,78,90]; 
+      const labels=['State A','State B','Block X','Block Y'];
+      const w=(c.width-40)/data.length;
+      data.forEach((v,i)=>{
+        const h=(v/100)*(c.height-40);
+        const x=20+i*w;
+        ctx.fillStyle='#06b6d4';
+        ctx.fillRect(x, c.height-20-h, w-10, h);
+        ctx.fillStyle='#111827';
+        ctx.fillText(v+"%", x+5, c.height-25-h);
+        ctx.fillStyle='#94a3b8';
+        ctx.fillText(labels[i], x, c.height-2);
+      });
+    }
+
+    // ===== Engagement Chart =====
+    function drawEngagement(){
+      const c=document.getElementById('engagementChart'); 
+      const ctx=c.getContext('2d'); 
+      ctx.clearRect(0,0,c.width,c.height);
+      const data=[60,80,75,90]; 
+      const labels=['10-Science','10-Arts','11-Commerce','12-Science'];
+      const w=(c.width-40)/data.length;
+      data.forEach((v,i)=>{
+        const h=(v/100)*(c.height-40);
+        const x=20+i*w;
+        ctx.fillStyle='#7c3aed';
+        ctx.fillRect(x, c.height-20-h, w-10, h);
+        ctx.fillStyle='#111827';
+        ctx.fillText(v+"%", x+5, c.height-25-h);
+        ctx.fillStyle='#94a3b8';
+        ctx.fillText(labels[i], x, c.height-2);
+      });
+    }
+
+    // ===== Initialize =====
+    function init(){
+      renderInstitutionAttendance();
+      drawStatePerformance();
+      drawEngagement();
+    }
+    window.onload = init;
+  </script>
+</body>
+</html>

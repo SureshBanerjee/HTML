@@ -1,0 +1,28 @@
+.nav span{
+    margin-left: 90px;
+}
+.nav{
+    margin-left: 80px;
+    width:600x;
+}
+#t1{background-color:rgb(244, 55, 34) ;}
+#t2{background-color:rgb(150, 206, 39);}
+#t3{background-color:yellow ;}
+#t4{background-color:green ;}
+#t5{background-color:blue ;}
+#t6{background-color:pink ;}
+
+.txt{
+    padding:5px;
+    border-radius:5px;
+}
+.tx{
+    background-color: rgb(18,122,70);
+    text-align: center;
+}
+.t1{background-color:rgb(253, 65, 45) ;}
+.t2{background-color:yellowgreen;}
+.t3{background-color:yellow ;}
+.t4{background-color:green ;}
+.t5{background-color:blue ;}
+.t6{background-color:pink ;}

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartAttend Pro - Intelligent Attendance System</title>
+    <script async src="https://docs.opencv.org/4.x/opencv.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        /* keep your CSS from earlier … */
+
+        /* Face recognition demo */
+        .face-section {
+            margin: 40px 0;
+            text-align: center;
+        }
+        #video {
+            width: 480px;
+            height: 360px;
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+        }
+        #canvas {
+            width: 480px;
+            height: 360px;
+            margin-top: 20px;
+            border: 2px solid #00ccff;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">SmartAttend Pro</div>
+            <ul class="nav-links">
+                <li><a href="#dashboard">Dashboard</a></li>
+                <li><a href="#analytics">Analytics</a></li>
+                <li><a href="#settings">Settings</a></li>
+                <li><a href="#reports">Reports</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Login/Authentication Section -->
+        <section class="login-section">
+            <h2>🔐 Secure Authentication</h2>
+            <p style="margin: 20px 0; color: #cccccc;">Choose your preferred authentication method</p>
+            
+            <div class="biometric-auth">
+                <button class="auth-button" onclick="authenticateUser('face')">
+                    👤 Face Recognition
+                </button>
+                <button class="auth-button" onclick="authenticateUser('fingerprint')">
+                    👆 Fingerprint
+                </button>
+                <button class="auth-button" onclick="authenticateUser('geo')">
+                    📍 Geo-Fencing
+                </button>
+            </div>
+
+            <!-- 👇 Face recognition webcam + OpenCV -->
+            <div class="face-section">
+                <h3 style="color:#00ff88; margin-bottom:15px;">Live Face Recognition Demo</h3>
+                <video id="video" autoplay></video>
+                <canvas id="canvas"></canvas>
+            </div>
+
+            <div class="security-status">
+                <div class="security-dot"></div>
+                <span>🔒 End-to-end encryption active | GDPR & FERPA compliant</span>
+            </div>
+        </section>
+
+        <!-- keep your Dashboard, Analytics, Gamification, Features… -->
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="notification" id="notification">
+        <div style="font-weight: bold; margin-bottom: 5px;">System Alert</div>
+        <div id="notification-text">Welcome to SmartAttend Pro!</div>
+    </div>
+
+    <script>
+        // ===========================
+        // 🔹 OpenCV.js Webcam Script
+        // ===========================
+        navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
+            document.getElementById("video").srcObject = stream;
+        });
+
+        cv['onRuntimeInitialized'] = () => {
+            let video = document.getElementById("video");
+            let cap = new cv.VideoCapture(video);
+            let mat = new cv.Mat(video.height, video.width, cv.CV_8UC4);
+
+            function processVideo() {
+                cap.read(mat);
+                cv.cvtColor(mat, mat, cv.COLOR_RGBA2GRAY);
+                cv.imshow("canvas", mat);
+                requestAnimationFrame(processVideo);
+            }
+            processVideo();
+        };
+
+        // ===========================
+        // 🔹 Your Existing Scripts
+        // ===========================
+        function authenticateUser(method) {
+            const methods = {
+                'face': '👤 Scanning face...',
+                'fingerprint': '👆 Reading fingerprint...',
+                'geo': '📍 Verifying location...'
+            };
+            showNotification(methods[method]);
+            setTimeout(() => {
+                showNotification(`✅ ${method.toUpperCase()} authentication successful!`);
+            }, 2000);
+        }
+
+        function sendParentNotification() {
+            showNotification('📱 Parent notification sent successfully!');
+        }
+
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notification-text');
+            text.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => notification.classList.remove('show'), 3000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            showNotification('🚀 SmartAttend Pro initialized successfully!');
+        });
+    </script>
+</body>
+</html>

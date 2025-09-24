@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartAttend - Admin Dashboard</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+
+    <style>
+        /* --- Internal CSS Starts Here --- */
+        
+        /* --- Global Variables --- */
+        :root {
+            --color-background: #171437;
+            --color-primary: #cbc932dd;
+            --color-card-bg: #1d1b31;
+            --color-text: #ffffff;
+            --color-text-muted: #8c8c8e;
+            --color-success: #4eca52;
+            --color-warning: #ec8435;
+            --color-danger: #ff1100f2;
+            --color-info: #2196f3;
+            --color-purple: #8a2be2;
+            --card-border-radius: 1rem;
+            --card-padding: 1.5rem;
+            --box-shadow: 0 4px 20px rgba(61, 149, 193, 0.196);
+        }
+
+        /* --- Base Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            text-decoration: none;
+            list-style: none;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            font-size: 0.9rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: grid;
+            width: 96%;
+            margin: 0 auto;
+            gap: 1.8rem;
+            grid-template-columns: 14rem auto;
+        }
+
+        h1, h2, h3, h4 {
+            font-weight: 500;
+        }
+
+        h1 { font-size: 2.2rem; }
+        h2 { font-size: 1.4rem; }
+        h3 { font-size: 1rem; }
+        p.subtitle { color: var(--color-text-muted); margin-top: 0.5rem; }
+
+        .material-icons-sharp {
+            vertical-align: middle;
+        }
+
+        /* --- Sidebar --- */
+        aside {
+            height: 100vh;
+            background-color: var(--color-card-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+        }
+
+        aside .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1.4rem;
+            padding: 0 1rem;
+        }
+
+        aside .logo {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+        
+        aside .logo h2 { font-weight: 600; }
+        aside .logo span { color: var(--color-primary); }
+
+        aside .sidebar {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            top: 3rem;
+        }
+
+        aside .sidebar a {
+            display: flex;
+            color: var(--color-text-muted);
+            margin-left: 2rem;
+            gap: 1rem;
+            align-items: center;
+            position: relative;
+            height: 3.7rem;
+            transition: all 300ms ease;
+        }
+
+        aside .sidebar a.active {
+            background: linear-gradient(to right, rgba(115, 19, 204, 0.2), rgba(138, 43, 226, 0));
+            color: var(--color-primary);
+            margin-left: 0;
+            border-left: 5px solid var(--color-primary);
+        }
+
+        aside .sidebar a:hover {
+            color: var(--color-primary);
+        }
+
+        .user-profile {
+            padding: 1rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-profile .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* --- Main Content --- */
+        main {
+            margin-top: 1.4rem;
+            padding-right: 2rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.6rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background-color: var(--color-card-bg);
+            padding: var(--card-padding);
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            transition: all 300ms ease;
+        }
+
+        .card:hover {
+            box-shadow: none;
+        }
+
+        .card.full-width {
+            grid-column: 1 / -1; /* Span all columns */
+        }
+        
+        .card.two-thirds {
+            grid-column: span 2;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .card-header .material-icons-sharp {
+            color: var(--color-primary);
+        }
+
+        /* --- Custom Card Styles --- */
+
+        /* Attendance Trends */
+        .attendance-trends .chart-placeholder {
+            height: 250px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-muted);
+        }
+
+        /* Engagement Analytics */
+        .engagement-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .engagement-item:last-child {
+            border-bottom: none;
+        }
+        .engagement-item .value {
+            font-weight: 600;
+            color: var(--color-info);
+        }
+
+        /* Curriculum Adoption Table */
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .activity-table th, .activity-table td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .activity-table th {
+            color: var(--color-text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        .activity-table .rate-success { color: var(--color-success); }
+        .activity-table .rate-warning { color: var(--color-warning); }
+
+        /* Teacher Directory */
+        .teacher-list { margin-top: 1rem; }
+        .teacher-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 0;
+        }
+        .teacher-item .material-icons-sharp {
+            background-color: rgba(138, 43, 226, 0.2);
+            color: var(--color-purple);
+            padding: 0.5rem;
+            border-radius: 50%;
+        }
+
+        /* System Health */
+        .system-health-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+         .system-health-item:last-child { margin-bottom: 0; }
+        .system-health-item .status-ok { color: var(--color-success); font-weight: 500; }
+        .system-health-item .status-check { color: var(--color-warning); font-weight: 500; }
+
+        /* --- Responsive Design --- */
+        @media screen and (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+             .card.full-width, .card.two-thirds {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .container {
+                width: 100%;
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            }
+            aside {
+                display: none; /* Hide sidebar on small screens */
+            }
+            main { padding-right: 1rem; }
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <aside>
+            <div class="top">
+                <div class="logo">
+                    <span class="material-icons-sharp">admin_panel_settings</span>
+                    <h2>SmartAttend</h2>
+                </div>
+            </div>
+            <div class="sidebar">
+                <a href="#" class="active">
+                    <span class="material-icons-sharp">dashboard</span>
+                    <h3>Dashboard</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">apartment</span>
+                    <h3>Institutions</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">groups</span>
+                    <h3>Teachers</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">analytics</span>
+                    <h3>Analytics</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">health_and_safety</span>
+                    <h3>System Health</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">settings</span>
+                    <h3>Settings</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">logout</span>
+                    <h3>Sign Out</h3>
+                </a>
+            </div>
+            <div class="user-profile">
+                <div class="profile-info">
+                    <span class="material-icons-sharp">account_circle</span>
+                    <div>
+                        <p>Priya Sharma</p>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main>
+            <h1 class="main-header">Welcome, Admin! 👑</h1>
+            <p class="subtitle">Here's the system-wide overview.</p>
+
+            <div class="main-content">
+                
+                <div class="card two-thirds attendance-trends">
+                    <div class="card-header">
+                        <span class="material-icons-sharp">bar_chart</span>
+                        <h2>Institution-Wide Attendance Trends</h2>
+                    </div>
+                    <div class="chart-placeholder">
+                        <p>Chart Data (e.g., Class/Department wise attendance)</p>
+                    </div>
+                </div>
+
+                <div class="card system-health">
+                    <div class="card-header">
+                        <span class="material-icons-sharp">verified_user</span>
+                        <h2>System Health & Security</h2>
+                    </div>
+                    <div class="system-health-item">
+                        <span class="material-icons-sharp">sync</span>
+                        <div>
+                            <h4>Sync Status</h4>
+                            <small class="status-ok">All Institutions Synced</small>
+                        </div>
+                    </div>
+                    <div class="system-health-item">
+                        <span class="material-icons-sharp">gpp_good</span>
+                        <div>
+                            <h4>Data Privacy Checks</h4>
+                            <small class="status-ok">GDPR Compliant</small>
+                        </div>
+                    </div>
+                     <div class="system-health-item">
+                        <span class="material-icons-sharp">security</span>
+                        <div>
+                            <h4>Security Logs</h4>
+                            <small class="status-check">No new alerts</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card full-width curriculum-adoption">
+                    <div class="card-header">
+                         <span class="material-icons-sharp">model_training</span>
+                        <h2>Smart Curriculum Activity Adoption</h2>
+                    </div>
+                    <table class="activity-table">
+                        <thead>
+                            <tr>
+                                <th>Institution</th>
+                                <th>Popular Activity</th>
+                                <th>Completion Rate</th>
+                                <th>Active Students</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Global Tech Institute</td>
+                                <td>AI Ethics Workshop</td>
+                                <td class="rate-success">92%</td>
+                                <td>450</td>
+                            </tr>
+                            <tr>
+                                <td>National Science College</td>
+                                <td>Quantum Physics Seminar</td>
+                                <td class="rate-success">85%</td>
+                                <td>320</td>
+                            </tr>
+                            <tr>
+                                <td>City Arts University</td>
+                                <td>Digital Art Gala</td>
+                                <td class="rate-warning">74%</td>
+                                <td>610</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card engagement-analytics">
+                     <div class="card-header">
+                        <span class="material-icons-sharp">leaderboard</span>
+                        <h2>Engagement Analytics</h2>
+                    </div>
+                    <div>
+                        <h4>Global Tech Institute</h4>
+                        <div class="engagement-item">
+                            <small>Free Period Usage (Library)</small>
+                            <span class="value">68%</span>
+                        </div>
+                         <div class="engagement-item">
+                            <small>Curriculum Activities</small>
+                            <span class="value">8/10 Completed</span>
+                        </div>
+                    </div>
+                     <div style="margin-top: 1rem;">
+                        <h4>National Science College</h4>
+                        <div class="engagement-item">
+                            <small>Free Period Usage (Labs)</small>
+                            <span class="value">75%</span>
+                        </div>
+                         <div class="engagement-item">
+                            <small>Curriculum Activities</small>
+                            <span class="value">9/10 Completed</span>
+                        </div>
+                    </div>
+                </div>
+                
+                 <div class="card educational-growth">
+                    <div class="card-header">
+                        <span class="material-icons-sharp">trending_up</span>
+                        <h2>Educational Growth</h2>
+                    </div>
+                    <div class="chart-placeholder" style="height:150px;">
+                       <p>Results Growth Chart (Q1-Q4)</p>
+                    </div>
+                </div>
+
+                <div class="card teacher-directory">
+                     <div class="card-header">
+                        <span class="material-icons-sharp">badge</span>
+                        <h2>Teachers (Global Tech)</h2>
+                    </div>
+                    <div class="teacher-list">
+                        <div class="teacher-item">
+                            <span class="material-icons-sharp">person</span>
+                            <div>
+                                <h4>Dr. Ramesh Verma</h4>
+                                <small>Head of Computer Science</small>
+                            </div>
+                        </div>
+                         <div class="teacher-item">
+                            <span class="material-icons-sharp">person</span>
+                            <div>
+                                <h4>Prof. Sunita Rao</h4>
+                                <small>Physics Department</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <!-- <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+            tl.from("aside .top", { duration: 1, y: -50, opacity: 0 })
+              .from("aside .sidebar a", { duration: 0.8, x: -50, opacity: 0, stagger: 0.1 }, "-=0.5")
+              .from("aside .user-profile", { duration: 0.8, y: 50, opacity: 0 }, "-=0.8")
+              .from(".main-header, .subtitle", { duration: 1, y: -30, opacity: 0, stagger: 0.2 }, "-=0.5")
+              .from(".main-content .card", { duration: 0.8, y: 50, opacity: 0, stagger: 0.15 });
+        });
+    </script> -->
+</body>
+</html>

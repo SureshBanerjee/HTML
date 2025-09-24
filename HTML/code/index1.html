@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Smart Curriculum Attendance App — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --muted:#94a3b8;
+    --accent1:#7c3aed; --accent2:#06b6d4; --glass:rgba(255,255,255,0.03);
+    --success:#22c55e; --danger:#ef4444; --gold:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Poppins',sans-serif;background:var(--bg);color:#eef2ff;display:flex;height:100vh;overflow:hidden}
+  /* Sidebar */
+  .sidebar{width:260px;background:linear-gradient(180deg,#111227 0%, #16162b 100%);display:flex;flex-direction:column;justify-content:space-between;padding:18px 12px;border-right:1px solid rgba(255,255,255,0.02)}
+  .brand{display:flex;align-items:center;gap:12px;padding:6px 12px}
+  .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--accent1));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+  .brand h1{font-size:14px;margin:0}
+  .menu{margin-top:20px;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+  .menu button{background:transparent;border:none;color:var(--muted);text-align:left;padding:12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:10px}
+  .menu button.active{background:#141428;color:#fff;border-left:4px solid var(--accent1)}
+  .profile{padding:12px;background:#121224;border-radius:10px;margin:12px;border:1px solid rgba(255,255,255,0.02);font-size:13px;color:var(--muted)}
+  /* Main */
+  .main{flex:1;overflow:auto;padding:22px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .welcome{font-size:22px;font-weight:700}
+  .controls{display:flex;gap:8px;align-items:center}
+  select,input,button{font-family:inherit}
+  .select, .btn {background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;color:#e8f6ff}
+  .btn{cursor:pointer}
+  .grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:18px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+  .card h3{margin:0;color:var(--accent2);font-size:15px}
+  /* timetable */
+  .schedule-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:rgba(255,255,255,0.01);margin-top:10px}
+  .status{padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px}
+  .present{background:rgba(34,197,94,0.12);color:var(--success);border:1px solid rgba(34,197,94,0.08)}
+  .upcoming{background:rgba(245,158,11,0.08);color:var(--gold);border:1px solid rgba(245,158,11,0.08)}
+  .absent{background:rgba(239,68,68,0.08);color:var(--danger);border:1px solid rgba(239,68,68,0.06)}
+  /* alerts */
+  .alert{padding:12px;border-radius:10px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+  .danger{background:rgba(127,29,29,0.12);color:#fca5a5}
+  .info{background:rgba(30,58,138,0.08);color:#bfdbfe}
+  .success{background:rgba(20,83,45,0.08);color:#bbf7d0}
+  .alert button{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px 8px;border-radius:8px;color:#fff;cursor:pointer}
+  /* right column */
+  .badges{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+  .badge{background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;text-align:center}
+  .progress{margin-top:12px}
+  .progress-bar{height:12px;background:rgba(255,255,255,0.02);border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;width:72%;background:linear-gradient(90deg,var(--accent1),var(--accent2))}
+  .status-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .status-card{background:rgba(255,255,255,0.01);padding:10px;border-radius:10px;text-align:center}
+  .muted{color:var(--muted);font-size:13px}
+  .small{font-size:13px;color:var(--muted)}
+  /* teacher admin elements */
+  .table{width:100%;border-collapse:collapse;margin-top:8px}
+  .table th,.table td{padding:8px;text-align:left;border-bottom:1px dashed rgba(255,255,255,0.02);font-size:13px}
+  .flex{display:flex;gap:8px;align-items:center}
+  .rightcol{margin-top:12px}
+  /* responsive */
+  @media (max-width:1000px){ .grid{grid-template-columns:1fr} .sidebar{display:none} body{overflow:auto} }
+</style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="brand"><div class="logo">SH</div><h1>SHARP</h1></div>
+      <div class="menu" id="menu">
+        <button class="active" data-page="dashboard">📊 Dashboard</button>
+        <button data-page="attendance">📝 Attendance</button>
+        <button data-page="analytics">📈 Analytics</button>
+        <button data-page="timetable">📅 Timetable</button>
+        <button data-page="achievements">🏆 Achievements</button>
+        <button data-page="notifications">🔔 Notifications</button>
+        <button data-page="settings">⚙️ Settings</button>
+        <button data-page="signout">🚪 Sign Out</button>
+      </div>
+    </div>
+
+    <div class="profile">
+      <div class="small">Logged in as</div>
+      <div style="font-weight:700" id="userName">Aman Sharma</div>
+      <div class="muted" id="userRoleLabel">Student</div>
+      <div style="margin-top:10px" class="flex">
+        <select id="roleSelect" class="select" style="flex:1">
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+          <option value="hod">HOD</option>
+          <option value="principal">Principal</option>
+          <option value="admin">Admin</option>
+          <option value="parent">Parent</option>
+        </select>
+        <button id="syncBtn" class="btn">Sync</button>
+      </div>
+      <div style="margin-top:10px" class="muted">Locale:
+        <select id="lang" class="select" style="margin-left:8px">
+          <option value="en">English</option>
+          <option value="pa">Panjabi (sample)</option>
+        </select>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="welcome" id="welcome">Welcome back, Aman! 👋</div>
+        <div class="small" id="subtitle">Here's your attendance overview for today.</div>
+      </div>
+      <div class="controls">
+        <input id="search" placeholder="Search students / classes" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#0b1220;color:#e6eef6"/>
+        <button id="encryptBtn" class="btn">Encrypt</button>
+        <button id="decryptBtn" class="btn">Decrypt</button>
+      </div>
+    </div>
+
+    <section class="grid" id="pageDashboard">
+      <!-- Left column -->
+      <div>
+        <div class="card">
+          <h3>Today's Schedule</h3>
+          <div id="timetableList"></div>
+        </div>
+
+        <div class="card">
+          <h3>Predictive Alerts</h3>
+          <div id="alerts"></div>
+        </div>
+
+        <!-- Admin Summary -->
+        <div class="card" id="adminSummary" style="display:none">
+          <h3>Administrator Dashboard</h3>
+          <ul>
+            <li>🏫 Institution-Wide Attendance Trends (class-wise, dept-wise)</li>
+            <li>📈 Engagement Analytics (free period usage)</li>
+            <li>📂 Smart Curriculum Activity Adoption</li>
+            <li>🔐 System Health & Security Logs</li>
+          </ul>
+
+          <!-- Institution Attendance Table -->
+          <div class="card" id="adminAttendance">
+            <h3>Institution Attendance Overview</h3>
+            <table class="table" id="institutionAttendance">
+              <thead><tr><th>Class/Dept</th><th>Attendance %</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <!-- Performance Chart -->
+          <div class="card" id="performanceAnalytics">
+            <h3>Performance by State / Block</h3>
+            <canvas id="statePerformanceChart" width="400" height="180" style="background:transparent;border-radius:8px"></canvas>
+            <div class="small">Average grades or performance metrics per institution</div>
+          </div>
+
+          <!-- Engagement Analytics -->
+          <div class="card" id="engagementAnalytics">
+            <h3>Engagement Analytics</h3>
+            <canvas id="engagementChart" width="400" height="180" style="background:transparent;border-radius:8px"></canvas>
+            <div class="small">Class-wise & Dept-wise engagement in curriculum activities</div>
+          </div>
+
+        </div>
+
+        <div class="card" id="teacherPanel" style="display:none">
+          <h3>Class Attendance (Quick)</h3>
+          <div class="flex">
+            <button id="takeAtt" class="btn">Take Attendance</button>
+            <button id="exportCsv" class="btn">Export CSV</button>
+            <button id="printBtn" class="btn">Print</button>
+            <button id="addSlotBtn" class="btn">Add Timetable Slot</button>
+          </div>
+          <table class="table" id="classTable" style="margin-top:10px">
+            <thead><tr><th>Student</th><th>Roll</th><th>Attendance</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div>
+        <div class="card">
+          <h3>Achievement Center</h3>
+          <div class="badges" id="badges"></div>
+        </div>
+
+        <div class="card">
+          <h3>Attendance Goal</h3>
+          <div class="small">You need <span id="needCount">3</span> more classes to reach 75%</div>
+          <div class="progress">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px">
+            <div class="muted">Goal: 75%</div>
+            <div style="font-weight:700;color:var(--accent2)" id="attPercent">72%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Status & Security</h3>
+          <div class="status-cards">
+            <div class="status-card" id="bioCard">🔒 Face/Fingerprint<br><span class="muted">Not enrolled</span></div>
+            <div class="status-card" id="geoCard">📍 Geo-Fencing<br><span class="muted">Unknown</span></div>
+            <div class="status-card" id="dataCard">🛡️ Data Security<br><span class="muted">AES-256 (demo)</span></div>
+          </div>
+          <div style="

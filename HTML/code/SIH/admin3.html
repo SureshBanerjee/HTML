@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f4f7f9;
+    }
+    .sidebar {
+        width: 250px;
+        background: #1f2937;
+        color: white;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        padding-top: 20px;
+    }
+    .sidebar a {
+        display: block;
+        padding: 15px;
+        color: white;
+        text-decoration: none;
+    }
+    .sidebar a:hover {
+        background: #374151;
+    }
+    .main {
+        margin-left: 250px;
+        padding: 20px;
+    }
+    .card {
+        background: white;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+        margin-top: 0;
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+        gap: 20px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    table, th, td {
+        border: 1px solid #ddd;
+    }
+    th, td {
+        padding: 8px;
+        text-align: left;
+    }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2 style="text-align:center;">Admin Dashboard</h2>
+    <a href="#attendance">Students Attendance</a>
+    <a href="#performance">Performance Analytics</a>
+    <a href="#engagement">Engagement Analytics</a>
+    <a href="#reports">Reports</a>
+</div>
+
+<div class="main">
+    <!-- Attendance Section -->
+    <div id="attendance" class="card">
+        <h2>Students Attendance</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Class</th>
+                    <th>Dept</th>
+                    <th>Attendance %</th>
+                </tr>
+            </thead>
+            <tbody id="attendanceData">
+                <!-- JS will populate -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Performance Section -->
+    <div id="performance" class="card">
+        <h2>Performance Analytics (State/Block Wise)</h2>
+        <canvas id="performanceChart" height="120"></canvas>
+    </div>
+
+    <!-- Engagement Analytics -->
+    <div id="engagement" class="card">
+        <h2>Engagement Analytics</h2>
+        <div class="grid">
+            <div>
+                <h3>Class-wise Engagement</h3>
+                <canvas id="classEngagement"></canvas>
+            </div>
+            <div>
+                <h3>Dept-wise Engagement</h3>
+                <canvas id="deptEngagement"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Attendance Data
+const students = [
+    { name: "John Doe", class: "10", dept: "Science", attendance: 92 },
+    { name: "Jane Smith", class: "11", dept: "Arts", attendance: 88 },
+    { name: "Alice Johnson", class: "12", dept: "Commerce", attendance: 95 }
+];
+
+const attendanceTable = document.getElementById('attendanceData');
+students.forEach(student => {
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${student.name}</td><td>${student.class}</td><td>${student.dept}</td><td>${student.attendance}%</td>`;
+    attendanceTable.appendChild(row);
+});
+
+// Performance Chart (State/Block)
+new Chart(document.getElementById('performanceChart'), {
+    type: 'bar',
+    data: {
+        labels: ["State A", "State B", "State C"],
+        datasets: [{
+            label: "Avg Performance %",
+            data: [78, 85, 69],
+            backgroundColor: ["#3b82f6", "#10b981", "#f59e0b"]
+        }]
+    }
+});
+
+// Class-wise Engagement
+new Chart(document.getElementById('classEngagement'), {
+    type: 'pie',
+    data: {
+        labels: ["Class 10", "Class 11", "Class 12"],
+        datasets: [{
+            label: "Engagement %",
+            data: [65, 72, 80],
+            backgroundColor: ["#6366f1", "#ec4899", "#22c55e"]
+        }]
+    }
+});
+
+// Dept-wise Engagement
+new Chart(document.getElementById('deptEngagement'), {
+    type: 'doughnut',
+    data: {
+        labels: ["Science", "Arts", "Commerce"],
+        datasets: [{
+            label: "Engagement %",
+            data: [70, 60, 75],
+            backgroundColor: ["#14b8a6", "#f97316", "#8b5cf6"]
+        }]
+    }
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Smart Curriculum Attendance App — Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --muted:#94a3b8;
+    --accent1:#7c3aed; --accent2:#06b6d4; --glass:rgba(255,255,255,0.03);
+    --success:#22c55e; --danger:#ef4444; --gold:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Poppins',sans-serif;background:var(--bg);color:#eef2ff;display:flex;height:100vh;overflow:hidden}
+  /* Sidebar */
+  .sidebar{width:260px;background:linear-gradient(180deg,#111227 0%, #16162b 100%);display:flex;flex-direction:column;justify-content:space-between;padding:18px 12px;border-right:1px solid rgba(255,255,255,0.02)}
+  .brand{display:flex;align-items:center;gap:12px;padding:6px 12px}
+  .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--accent1));display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+  .brand h1{font-size:14px;margin:0}
+  .menu{margin-top:20px;display:flex;flex-direction:column;gap:6px;padding:0 6px}
+  .menu button{background:transparent;border:none;color:var(--muted);text-align:left;padding:12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:10px}
+  .menu button.active{background:#141428;color:#fff;border-left:4px solid var(--accent1)}
+  .profile{padding:12px;background:#121224;border-radius:10px;margin:12px;border:1px solid rgba(255,255,255,0.02);font-size:13px;color:var(--muted)}
+  /* Main */
+  .main{flex:1;overflow:auto;padding:22px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .welcome{font-size:22px;font-weight:700}
+  .controls{display:flex;gap:8px;align-items:center}
+  select,input,button{font-family:inherit}
+  .select, .btn {background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 10px;border-radius:8px;color:#e8f6ff}
+  .btn{cursor:pointer}
+  .grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:18px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+  .card h3{margin:0;color:var(--accent2);font-size:15px}
+  /* timetable */
+  .schedule-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:rgba(255,255,255,0.01);margin-top:10px}
+  .status{padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px}
+  .present{background:rgba(34,197,94,0.12);color:var(--success);border:1px solid rgba(34,197,94,0.08)}
+  .upcoming{background:rgba(245,158,11,0.08);color:var(--gold);border:1px solid rgba(245,158,11,0.08)}
+  .absent{background:rgba(239,68,68,0.08);color:var(--danger);border:1px solid rgba(239,68,68,0.06)}
+  /* alerts */
+  .alert{padding:12px;border-radius:10px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+  .danger{background:rgba(127,29,29,0.12);color:#fca5a5}
+  .info{background:rgba(30,58,138,0.08);color:#bfdbfe}
+  .success{background:rgba(20,83,45,0.08);color:#bbf7d0}
+  .alert button{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:6px 8px;border-radius:8px;color:#fff;cursor:pointer}
+  /* right column */
+  .badges{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+  .badge{background:rgba(255,255,255,0.02);padding:10px;border-radius:8px;text-align:center}
+  .progress{margin-top:12px}
+  .progress-bar{height:12px;background:rgba(255,255,255,0.02);border-radius:999px;overflow:hidden}
+  .progress-fill{height:100%;width:72%;background:linear-gradient(90deg,var(--accent1),var(--accent2))}
+  .status-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .status-card{background:rgba(255,255,255,0.01);padding:10px;border-radius:10px;text-align:center}
+  .muted{color:var(--muted);font-size:13px}
+  .small{font-size:13px;color:var(--muted)}
+  /* teacher admin elements */
+  .table{width:100%;border-collapse:collapse;margin-top:8px}
+  .table th,.table td{padding:8px;text-align:left;border-bottom:1px dashed rgba(255,255,255,0.02);font-size:13px}
+  .flex{display:flex;gap:8px;align-items:center}
+  .rightcol{margin-top:12px}
+  /* responsive */
+  @media (max-width:1000px){ .grid{grid-template-columns:1fr} .sidebar{display:none} body{overflow:auto} }
+</style>
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="brand"><div class="logo">SH</div><h1>SHARP</h1></div>
+      <div class="menu" id="menu">
+        <button class="active" data-page="dashboard">📊 Dashboard</button>
+        <button data-page="attendance">📝 Attendance</button>
+        <button data-page="analytics">📈 Analytics</button>
+        <button data-page="timetable">📅 Timetable</button>
+        <button data-page="achievements">🏆 Achievements</button>
+        <button data-page="notifications">🔔 Notifications</button>
+        <button data-page="settings">⚙️ Settings</button>
+        <button data-page="signout">🚪 Sign Out</button>
+      </div>
+    </div>
+
+    <div class="profile">
+      <div class="small">Logged in as</div>
+      <div style="font-weight:700" id="userName">Aman Sharma</div>
+      <div class="muted" id="userRoleLabel">Student</div>
+      <div style="margin-top:10px" class="flex">
+        <select id="roleSelect" class="select" style="flex:1">
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+          <option value="hod">HOD</option>
+          <option value="principal">Principal</option>
+          <option value="admin">Admin</option>
+          <option value="parent">Parent</option>
+        </select>
+        <button id="syncBtn" class="btn">Sync</button>
+      </div>
+      <div style="margin-top:10px" class="muted">Locale:
+        <select id="lang" class="select" style="margin-left:8px">
+          <option value="en">English</option>
+          <option value="pa">Panjabi (sample)</option>
+        </select>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="welcome" id="welcome">Welcome back, Aman! 👋</div>
+        <div class="small" id="subtitle">Here's your attendance overview for today.</div>
+      </div>
+      <div class="controls">
+        <input id="search" placeholder="Search students / classes" style="padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#0b1220;color:#e6eef6"/>
+        <button id="encryptBtn" class="btn">Encrypt</button>
+        <button id="decryptBtn" class="btn">Decrypt</button>
+      </div>
+    </div>
+
+    <section class="grid" id="pageDashboard">
+      <!-- Left column -->
+      <div>
+        <div class="card">
+          <h3>Today's Schedule</h3>
+          <div id="timetableList">
+            <!-- JS fills -->
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Predictive Alerts</h3>
+          <div id="alerts">
+            <!-- alerts -->
+          </div>
+        </div>
+
+        <div class="card" id="adminSummary" style="display:none">
+          <h3>Administrator Dashboard</h3>
+          <ul>
+            <li>🏫 Institution-Wide Attendance Trends (class-wise, dept-wise)</li>
+            <li>📈 Engagement Analytics (free period usage)</li>
+            <li>📂 Smart Curriculum Activity Adoption</li>
+            <li>🔐 System Health & Security Logs</li>
+          </ul>
+        </div>
+
+        <div class="card" id="teacherPanel" style="display:none">
+          <h3>Class Attendance (Quick)</h3>
+          <div class="flex">
+            <button id="takeAtt" class="btn">Take Attendance</button>
+            <button id="exportCsv" class="btn">Export CSV</button>
+            <button id="printBtn" class="btn">Print</button>
+            <button id="addSlotBtn" class="btn">Add Timetable Slot</button>
+          </div>
+          <table class="table" id="classTable" style="margin-top:10px">
+            <thead><tr><th>Student</th><th>Roll</th><th>Attendance</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div>
+        <div class="card">
+          <h3>Achievement Center</h3>
+          <div class="badges" id="badges">
+            <div class="badge">Perfect Week</div>
+            <div class="badge">Early Bird</div>
+            <div class="badge">Consistency King</div>
+            <div class="badge">Subject Master</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Attendance Goal</h3>
+          <div class="small">You need <span id="needCount">3</span> more classes to reach 75%</div>
+          <div class="progress">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px">
+            <div class="muted">Goal: 75%</div>
+            <div style="font-weight:700;color:var(--accent2)" id="attPercent">72%</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Status & Security</h3>
+          <div class="status-cards">
+            <div class="status-card" id="bioCard">🔒 Face/Fingerprint<br><span class="muted">Not enrolled</span></div>
+            <div class="status-card" id="geoCard">📍 Geo-Fencing<br><span class="muted">Unknown</span></div>
+            <div class="status-card" id="dataCard">🛡️ Data Security<br><span class="muted">AES-256 (demo)</span></div>
+          </div>
+          <div style="margin-top:12px">
+            <div class="small">Biometric & Geo Controls</div>
+            <div class="flex" style="margin-top:8px">
+              <button id="faceBtn" class="btn">Add Face (Upload)</button>
+              <button id="fingerBtn" class="btn">Register Fingerprint (Sim)</button>
+              <button id="gpsBtn" class="btn">Check Geo-Fence</button>
+            </div>
+            <div style="margin-top:8px" class="small">Campus radius (meters): <input id="campusRadius" type="number" value="150" style="width:80px;margin-left:6px;padding:6px;border-radius:6px;background:#0b1220;color:#e6eef6;border:1px solid rgba(255,255,255,0.03)"/></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Analytics</h3>
+          <canvas id="trendChart" width="400" height="150" style="background:transparent;border-radius:8px"></canvas>
+          <div style="margin-top:8px" class="small">Attendance trends • Performance vs Attendance</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Attendance page -->
+    <section id="pageAttendance" style="display:none">
+      <div class="card">
+        <h3>Subject-wise Attendance</h3>
+        <table class="table" id="subjectTable">
+          <thead><tr><th>Subject</th><th>%</th><th>Absent</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Analytics page -->
+    <section id="pageAnalytics" style="display:none">
+      <div class="card">
+        <h3>Engagement Analytics</h3>
+        <canvas id="barChart" width="600" height="180"></canvas>
+      </div>
+    </section>
+
+    <!-- Timetable page -->
+    <section id="pageTimetable" style="display:none">
+      <div class="card">
+        <h3>Manage Timetable</h3>
+        <div class="flex">
+          <input id="newSlot" placeholder="09:00-10:00 - Subject" style="flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#0b1220;color:#e6eef6"/>
+          <button id="addSlot" class="btn">Add</button>
+        </div>
+        <div id="manageList" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- Notifications -->
+    <section id="pageNotifications" style="display:none">
+      <div class="card">
+        <h3>Notifications / Parent Portal</h3>
+        <div class="small">Use voice-to-text or type your message</div>
+        <textarea id="notifText" rows="3" style="width:100%;margin-top:8px;padding:8px;border-radius:8px;background:#0b1220;color:#e6eef6;border:1px solid rgba(255,255,255,0.03)"></textarea>
+        <div class="flex" style="margin-top:8px">
+          <button id="voiceStart" class="btn">🎙 Start Voice</button>
+          <button id="voiceStop" class="btn">⏹ Stop</button>
+          <button id="sendNotif" class="btn">Send to Parent</button>
+        </div>
+        <div id="notifLog" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="pageSettings" style="display:none">
+      <div class="card">
+        <h3>Settings & Privacy</h3>
+        <p class="muted">This prototype demonstrates on-device encryption (AES-GCM), offline storage (localStorage), and simulated biometric controls. Real biometrics must be processed per DPDP/GDPR/FERPA guidelines and stored securely on-device or hashed feature vectors only.</p>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+/* ---------- Prototype state ---------- */
+const state = {
+  user:{name:'Aman Sharma',role:'student',id:101},
+  attendancePercent:72,
+  needMore:3,
+  timetable:[
+    {time:'09:00 - 10:00',title:'Mathematics',room:'Room 301',status:'present'},
+    {time:'10:00 - 11:00',title:'Physics',room:'Lab 2',status:'present'},
+    {time:'11:00 - 12:00',title:'Chemistry',room:'Lab 1',status:'upcoming'},
+    {time:'12:00 - 13:00',title:'Biology',room:'Room 205',status:'upcoming'},
+  ],
+  alerts:[
+    {type:'danger',text:'Chemistry attendance dropping below 75%',cta:'Review'},
+    {type:'info',text:'3 more classes needed for monthly goal',cta:'Track'},
+    {type:'success',text:'Perfect attendance streak: 5 days',cta:'Continue'}
+  ],
+  students:Array.from({length:18}).map((_,i)=>({name:`Student ${i+1}`,roll:200+i,att:Math.round(60+Math.random()*40)})),
+  subjects:[{name:'Mathematics',p:80,abs:24},{name:'Physics',p:72,abs:32},{name:'Chemistry',p:69,abs:36},{name:'Biology',p:75,abs:28}],
+  badges:['Perfect Week','Early Bird','Consistency King','Subject Master'],
+  biometric:{face:false,fingerprint:false,geo:false},
+  encrypted:false
+};
+
+/* ---------- DOM refs ---------- */
+const roleSelect = document.getElementById('roleSelect');
+const userName = document.getElementById('userName');
+const userRoleLabel = document.getElementById('userRoleLabel');
+const welcome = document.getElementById('welcome');
+const subtitle = document.getElementById('subtitle');
+const timetableList = document.getElementById('timetableList');
+const alertsEl = document.getElementById('alerts');
+const attPercent = document.getElementById('attPercent');
+const needCount = document.getElementById('needCount');
+const progressFill = document.getElementById('progressFill');
+const bioCard = document.getElementById('bioCard');
+const geoCard = document.getElementById('geoCard');
+const dataCard = document.getElementById('dataCard');
+const adminSummary = document.getElementById('adminSummary');
+const teacherPanel = document.getElementById('teacherPanel');
+const classTableBody = document.querySelector('#classTable tbody');
+const subjectTableBody = document.querySelector('#subjectTable tbody');
+const badgesEl = document.getElementById('badges');
+const alertsLog = document.getElementById('notifLog');
+
+/* ---------- UI functions ---------- */
+function renderHeader(){ userName.innerText = state.user.name; userRoleLabel.innerText = capitalize(state.user.role); welcome.innerText = `Welcome back, ${state.user.name.split(' ')[0]}! 👋`; subtitle.innerText = `Attendance: ${state.attendancePercent}% • Smart Curriculum Activities suggested for free periods.`; attPercent.innerText = state.attendancePercent+'%'; needCount.innerText = state.needMore; progressFill.style.width = state.attendancePercent+'%';}
+function renderTimetable(){ timetableList.innerHTML=''; state.timetable.forEach(s=>{ const d=document.createElement('div'); d.className='schedule-item'; d.innerHTML = `<div><strong>${s.title}</strong><div class="muted">${s.time} • ${s.room}</div></div><div><span class="status ${s.status==='present'?'present':s.status==='upcoming'?'upcoming':'absent'}">${s.status}</span></div>`; timetableList.appendChild(d); }) }
+function renderAlerts(){ alertsEl.innerHTML=''; state.alerts.forEach(a=>{ const d=document.createElement('div'); d.className='alert '+(a.type==='danger'?'danger':a.type==='info'?'info':'success'); d.innerHTML = `<div>${a.text}</div><div><button onclick="alert('${a.cta}')">${a.cta}</button></div>`; alertsEl.appendChild(d); }) }
+function renderBadges(){ badgesEl.innerHTML=''; state.badges.forEach(b=>{ const el=document.createElement('div'); el.className='badge'; el.innerText=b; badgesEl.appendChild(el); }) }
+function renderClassTable(){ classTableBody.innerHTML=''; state.students.forEach(s=>{ const tr=document.createElement('tr'); tr.innerHTML = `<td>${s.name}</td><td>${s.roll}</td><td><span class="${s.att>75?'present':'absent'} status">${s.att}%</span></td>`; classTableBody.appendChild(tr); }) }
+function renderSubjects(){ subjectTableBody.innerHTML=''; state.subjects.forEach(sb=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${sb.name}</td><td>${sb.p}%</td><td>${sb.abs}</td>`; subjectTableBody.appendChild(tr); }) }
+function renderManageList(){ const el=document.getElementById('manageList'); el.innerHTML=''; state.timetable.forEach((s,i)=>{ const row=document.createElement('div'); row.style.display='flex'; row.style.justifyContent='space-between'; row.style.alignItems='center'; row.style.padding='8px 0'; row.innerHTML=`<div><strong>${s.time}</strong> • ${s.title}</div><div><button class="btn" onclick="removeSlot(${i})">Remove</button></div>`; el.appendChild(row); }) }
+
+/* ---------- helpers ---------- */
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1) }
+
+/* ---------- role handling ---------- */
+roleSelect.addEventListener('change', (e)=>{
+  state.user.role = e.target.value;
+  applyRole();
+});
+function applyRole(){
+  renderHeader();
+  // show/hide admin & teacher blocks
+  adminSummary.style.display = (['admin','hod','principal'].includes(state.user.role)) ? 'block':'none';
+  teacherPanel.style.display = (state.user.role==='teacher') ? 'block':'none';
+  // show sections for nav buttons (left as dashboard default)
+}
+
+/* ---------- page navigation ---------- */
+document.querySelectorAll('.menu button').forEach(btn=>{
+  btn.addEventListener('click', ()=> {
+    document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const page = btn.dataset.page;
+    // hide all pages
+    ['pageDashboard','pageAttendance','pageAnalytics','pageTimetable','pageNotifications','pageSettings'].forEach(id=>document.getElementById(id)?.style && (document.getElementById(id).style.display='none'));
+    // map
+    if(page==='dashboard') document.getElementById('pageDashboard').style.display='grid';
+    if(page==='attendance') document.getElementById('pageAttendance').style.display='block';
+    if(page==='analytics') document.getElementById('pageAnalytics').style.display='block';
+    if(page==='timetable') document.getElementById('pageTimetable').style.display='block';
+    if(page==='notifications') document.getElementById('pageNotifications').style.display='block';
+    if(page==='settings') document.getElementById('pageSettings').style.display='block';
+    if(page==='signout') alert('Sign out (prototype)');
+  });
+});
+
+/* ---------- interactions ---------- */
+// Sync simulation
+document.getElementById('syncBtn').addEventListener('click', ()=>{ addNotif('Sync started (simulated)'); setTimeout(()=>addNotif('Sync completed (simulated)'),1200); localStorage.setItem('sharp:state',JSON.stringify(state)); });
+// Add face (upload)
+document.getElementById('faceBtn').addEventListener('click', ()=>{
+  const inp = document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange = e => { if(e.target.files[0]){ state.biometric.face=true; updateBioCards(); addNotif('Face template uploaded (simulated)'); alert('Face template uploaded (demo). In production, keep biometric templates on-device and encrypted.'); } }; inp.click();
+});
+// Fingerprint simulated
+document.getElementById('fingerBtn').addEventListener('click', ()=>{ state.biometric.fingerprint=true; updateBioCards(); addNotif('Fingerprint registered (simulated)'); alert('Fingerprint registered (demo)'); });
+// GPS check
+document.getElementById('gpsBtn').addEventListener('click', ()=> {
+  if(!navigator.geolocation) return alert('Geolocation not supported');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const lat = pos.coords.latitude.toFixed(5), lon = pos.coords.longitude.toFixed(5);
+    addNotif(`GPS: ${lat}, ${lon}`);
+    const r = Number(document.getElementById('campusRadius').value||150);
+    // simulate campus center offset near user
+    const dist = 100; // simulated meters; in production calculate haversine
+    if(dist <= r){ state.biometric.geo=true; updateBioCards(); addNotif('Within campus radius: attendance allowed') } else { addNotif('Outside campus radius: flagged') }
+  }, err=> addNotif('GPS error: '+err.message));
+});
+
+// update bio card
+function updateBioCards(){
+  bioCard.innerHTML = `🔒 Face/Fingerprint<br><span class="muted">${state.biometric.face||state.biometric.fingerprint ? 'Active & Secure' : 'Not enrolled'}</span>`;
+  geoCard.innerHTML = `📍 Geo-Fencing<br><span class="muted">${state.biometric.geo ? 'Location Verified' : 'Unknown'}</span>`;
+}
+
+// Take quick attendance
+document.getElementById('takeAtt')?.addEventListener('click', ()=>{ state.students.forEach(s=> s.att = Math.min(100, s.att + Math.round(Math.random()*3))); renderClassTable(); addNotif('Quick attendance taken for class'); });
+
+// export CSV
+document.getElementById('exportCsv')?.addEventListener('click', ()=>{
+  const rows = [['Name','Roll','Attendance']];
+  state.students.forEach(s=> rows.push([s.name,s.roll,s.att]));
+  const csv = rows.map(r=> r.map(c=> `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'}); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='attendance.csv'; a.click(); URL.revokeObjectURL(url);
+});
+
+// print
+document.getElementById('printBtn')?.addEventListener('click', ()=> window.print());
+
+// Add timetable slot (manage + quick)
+document.getElementById('addSlot')?.addEventListener('click', ()=> {
+  const v = document.getElementById('newSlot').value.trim(); if(!v) return alert('Enter slot like 14:00-15:00 - Subject'); state.timetable.push({time:v,title:v,room:'TBD',status:'upcoming'}); renderTimetable(); renderManageList(); addNotif('Timetable slot added'); document.getElementById('newSlot').value='';
+});
+document.getElementById('addSlotBtn')?.addEventListener('click', ()=> {
+  const v = prompt('Enter slot (e.g., 14:00 - Subject)'); if(v){ state.timetable.push({time:v,title:v,room:'TBD',status:'upcoming'}); renderTimetable(); renderManageList(); addNotif('Timetable slot added'); }
+});
+function removeSlot(i){ state.timetable.splice(i,1); renderTimetable(); renderManageList(); addNotif('Timetable slot removed'); }
+
+// Notifications / parent portal
+document.getElementById('sendNotif').addEventListener('click', ()=> {
+  const txt = document.getElementById('notifText').value.trim(); if(!txt) return alert('Write a message'); addNotif('Parent message: '+txt); document.getElementById('notifText').value=''; });
+
+// voice to text
+let recognition;
+if(window.SpeechRecognition || window.webkitSpeechRecognition){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR(); recognition.lang='en-US'; recognition.interimResults=false;
+  recognition.onresult = e => { document.getElementById('notifText').value += (document.getElementById('notifText').value? ' ':'') + e.results[0][0].transcript; addNotif('Voice input captured'); }
+  recognition.onend = ()=> { document.getElementById('voiceStart').disabled=false; document.getElementById('voiceStop').disabled=true; }
+}
+document.getElementById('voiceStart').addEventListener('click', ()=> { if(!recognition) return alert('Voice API not supported'); recognition.start(); document.getElementById('voiceStart').disabled=true; document.getElementById('voiceStop').disabled=false; });
+document.getElementById('voiceStop').addEventListener('click', ()=> { if(recognition) recognition.stop(); });
+
+// Notifications log
+function addNotif(txt){ const d = document.createElement('div'); d.className='alert info'; d.innerHTML = `<div>${txt}</div><div class="muted">${new Date().toLocaleTimeString()}</div>`; document.getElementById('notifLog').prepend(d); }
+// small add to main alert area too
+function addMainAlert(txt,type='info',cta='OK'){ state.alerts.unshift({type,type:textSan(txt),text:txt,cta:cta}); renderAlerts(); }
+
+// csv helper
+function textSan(s){ return String(s).replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ---------- local encryption demo (Web Crypto AES-GCM) ---------- */
+async function deriveKey(pass,salt='sharpsalt'){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass),'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'}, base, {name:'AES-GCM',length:256}, false, ['encrypt','decrypt']);
+}
+document.getElementById('encryptBtn').addEventListener('click', async ()=>{
+  const pass = prompt('Enter passphrase to encrypt local state (demo)'); if(!pass) return;
+  const key = await deriveKey(pass);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify(state));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM',iv}, key, data);
+  const stored = btoa(String.fromCharCode(...new Uint8Array(ct))) + '::' + btoa(String.fromCharCode(...iv));
+  localStorage.setItem('sharp:encrypted', stored);
+  state.encrypted = true; addNotif('State encrypted locally (demo)');
+});
+document.getElementById('decryptBtn').addEventListener('click', async ()=>{
+  const pass = prompt('Enter passphrase to decrypt local state (demo)'); if(!pass) return;
+  const stored = localStorage.getItem('sharp:encrypted'); if(!stored) return alert('No encrypted data found');
+  try{
+    const [ctb,ivb] = stored.split('::'); const ct = Uint8Array.from(atob(ctb), c=>c.charCodeAt(0)); const iv = Uint8Array.from(atob(ivb), c=>c.charCodeAt(0));
+    const key = await deriveKey(pass); const plain = await crypto.subtle.decrypt({name:'AES-GCM',iv}, key, ct);
+    const str = new TextDecoder().decode(plain); console.log('Decrypted state (demo):',JSON.parse(str)); addNotif('Decryption successful (demo)');
+  }catch(e){ alert('Decryption failed (wrong passphrase?)'); }
+});
+
+/* ---------- charts (simple canvas) ---------- */
+function drawTrend(){
+  const c = document.getElementById('trendChart'); const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+  const data = [68,70,71,69,72,73,72]; ctx.beginPath(); ctx.lineWidth=3; ctx.strokeStyle='#7c3aed';
+  data.forEach((v,i)=>{ const x = 10 + i*(c.width-20)/(data.length-1); const y = c.height - (v-50)*(c.height/60); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); ctx.fillStyle='rgba(124,58,237,0.08)'; });
+  ctx.stroke();
+  // small dots
+  data.forEach((v,i)=>{ const x=10+i*(c.width-20)/(data.length-1); const y=c.height-(v-50)*(c.height/60); ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fillStyle='#06b6d4'; ctx.fill(); })
+}
+function drawBar(){
+  const c = document.getElementById('barChart'); if(!c) return; const ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+  const subs = state.subjects.map(s=>s.p); const labels = state.subjects.map(s=>s.name);
+  const w = (c.width-40)/subs.length;
+  subs.forEach((v,i)=>{ const h = (v/100)*(c.height-40); const x = 20 + i*w; ctx.fillStyle = (v<75)?'#ef4444':'#7c3aed'; ctx.fillRect(x, c.height-20-h, w-10, h); ctx.fillStyle='#94a3b8'; ctx.fillText(labels[i], x, c.height-2); })
+}
+
+/* ---------- multilanguage sample (very small) ---------- */
+document.getElementById('lang').addEventListener('change', (e)=>{
+  if(e.target.value==='pa'){ document.getElementById('subtitle').innerText = 'ਆਪਣੀ ਹਾਜ਼ਰੀ ਦਾ ਸਾਰ ਅੱਜ'; } else { document.getElementById('subtitle').innerText = `Here's your attendance overview for today.`; }
+});
+
+/* ---------- init ---------- */
+function init(){
+  renderHeader(); renderTimetable(); renderAlerts(); renderBadges(); updateBioCards(); renderClassTable(); renderSubjects(); renderManageList(); drawTrend(); drawBar();
+  // populate notifications
+  addNotif('Welcome to SHARP Prototype — demo mode');
+  addNotif('Smart Curriculum Activity suggested: Practice Array problems (30m)');
+}
+init();
+
+/* ---------- utilities ---------- */
+window.addEventListener('resize', ()=>{ drawTrend(); drawBar(); });
+
+</script>
+</body>
+</html>

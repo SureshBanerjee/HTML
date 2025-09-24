@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automated Attendance System</title>
+    
+    <script defer src="lib/face-api.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        .container {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        h1 {
+            color: #1877f2;
+            margin-bottom: 1.5rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background-color: #1877f2;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #166fe5;
+        }
+
+        #sync-button {
+            background-color: #42b72a;
+        }
+
+        #sync-button:hover {
+            background-color: #36a420;
+        }
+
+        #stop-attendance-button {
+            background-color: #e44d3a;
+        }
+
+        #stop-attendance-button:hover {
+            background-color: #d73b2a;
+        }
+
+        .selection-box {
+            text-align: left;
+            margin-bottom: 1rem;
+        }
+
+        .selection-box label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .student-list, .attendance-log {
+            margin-top: 2rem;
+            text-align: left;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            background-color: #f9f9f9;
+            padding: 10px;
+            border: 1px solid #eee;
+            margin-bottom: 5px;
+            border-radius: 4px;
+        }
+
+        li.present {
+            background-color: #e9f5ea;
+            border-left: 5px solid #42b72a;
+        }
+
+        /* Camera and Loader Styles */
+        .camera-container {
+            position: relative;
+            margin: auto;
+            width: 720px;
+            height: 560px;
+        }
+
+        video, canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .loader-container {
+            text-align: center;
+        }
+
+        .loader {
+            border: 8px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 8px solid #1877f2;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: auto;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader" class="loader-container">
+        <div class="loader"></div>
+        <p>Initializing AI Models...</p>
+    </div>
+
+    <div id="login-screen" class="container hidden">
+        <h1>Teacher Login</h1>
+        <input type="email" id="email" placeholder="Email" value="teacher@school.com">
+        <input type="password" id="password" placeholder="Password" value="password">
+        <button id="login-button">Login</button>
+    </div>
+
+    <div id="dashboard-screen" class="container hidden">
+        <h1 id="welcome-message">Welcome, Teacher!</h1>
+        <p>Select class and subject to start attendance.</p>
+        
+        <div class="selection-box">
+            <label for="class-select">Class:</label>
+            <select id="class-select">
+                <option value="10">Class 10</option>
+            </select>
+        </div>
+
+        <div class="selection-box">
+            <label for="subject-select">Subject:</label>
+            <select id="subject-select">
+                <option value="math">Mathematics</option>
+                <option value="science">Science</option>
+            </select>
+        </div>
+
+        <button id="start-attendance-button">Start Attendance Session</button>
+        <button id="sync-button">Sync Data with Server</button>
+        
+        <div class="student-list">
+            <h2>Student List for Class 10</h2>
+            <ul id="student-list-display">
+                </ul>
+        </div>
+    </div>
+
+    <div id="attendance-screen" class="container hidden">
+        <h1>Live Attendance</h1>
+        <p>Point the camera towards the students.</p>
+        <div class="camera-container">
+            <video id="video" width="720" height="560" autoplay muted></video>
+        </div>
+        <button id="stop-attendance-button">Stop Session</button>
+        
+        <div class="attendance-log">
+            <h3>Attendance Log</h3>
+            <ul id="attendance-log-list">
+                </ul>
+        </div>
+    </div>
+
+    <script>
+        // Get DOM elements
+        const loader = document.getElementById('loader');
+        const loginScreen = document.getElementById('login-screen');
+        const dashboardScreen = document.getElementById('dashboard-screen');
+        const attendanceScreen = document.getElementById('attendance-screen');
+        const video = document.getElementById('video');
+
+        const loginButton = document.getElementById('login-button');
+        const startAttendanceButton = document.getElementById('start-attendance-button');
+        const stopAttendanceButton = document.getElementById('stop-attendance-button');
+        const syncButton = document.getElementById('sync-button');
+
+        const studentListDisplay = document.getElementById('student-list-display');
+        const attendanceLogList = document.getElementById('attendance-log-list');
+
+        // --- SIMULATED DATABASE (using localStorage) ---
+        // In a real app, this would come from a server after the first login.
+        const MOCK_DATA = {
+            teacher: {
+                name: "Mr. Sharma",
+                email: "teacher@school.com",
+                password: "password" // In a real app, never store plain text passwords
+            },
+            students: [
+                { id: 1, name: 'Arun Kumar', roll: 101, class: 10, status: 'Absent' },
+                { id: 2, name: 'Priya Sharma', roll: 102, class: 10, status: 'Absent' },
+                // Add more students here. Make sure they have a corresponding image folder.
+            ]
+        };
+
+        // Function to initialize the database
+        function initializeDatabase() {
+            if (!localStorage.getItem('app_data')) {
+                localStorage.setItem('app_data', JSON.stringify(MOCK_DATA));
+            }
+        }
+
+        // Load face recognition models
+        Promise.all([
+            faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
+            faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
+            faceapi.nets.faceRecognitionNet.loadFromUri('/models'),
+            faceapi.nets.ssdMobilenetv1.loadFromUri('/models') // Heavier but more accurate
+        ]).then(() => {
+            // Models loaded, hide loader and show login
+            loader.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+            initializeDatabase();
+        });
+
+        // --- EVENT LISTENERS ---
+        loginButton.addEventListener('click', () => {
+            const data = JSON.parse(localStorage.getItem('app_data'));
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            if (email === data.teacher.email && password === data.teacher.password) {
+                loginScreen.classList.add('hidden');
+                dashboardScreen.classList.remove('hidden');
+                document.getElementById('welcome-message').innerText = Welcome, ${data.teacher.name}!;
+                updateStudentListUI();
+            } else {
+                alert('Invalid credentials!');
+            }
+        });
+
+        startAttendanceButton.addEventListener('click', () => {
+            dashboardScreen.classList.add('hidden');
+            attendanceScreen.classList.remove('hidden');
+            startVideo();
+        });
+
+        stopAttendanceButton.addEventListener('click', () => {
+            stopVideo();
+            attendanceScreen.classList.add('hidden');
+            dashboardScreen.classList.remove('hidden');
+            updateStudentListUI(); // Refresh the list with updated statuses
+        });
+
+        syncButton.addEventListener('click', () => {
+            alert('Simulating sync...\nOffline attendance data would be sent to the server now.');
+            // In a real app, you would make an API call here.
+        });
+
+        // --- UI FUNCTIONS ---
+        function updateStudentListUI() {
+            const data = JSON.parse(localStorage.getItem('app_data'));
+            studentListDisplay.innerHTML = ''; // Clear previous list
+            data.students.forEach(student => {
+                const li = document.createElement('li');
+                li.innerText = Roll: ${student.roll} - ${student.name} | Status: ${student.status};
+                if (student.status === 'Present') {
+                    li.classList.add('present');
+                }
+                studentListDisplay.appendChild(li);
+            });
+        }
+
+        // --- CORE FACE RECOGNITION & ATTENDANCE LOGIC ---
+        let videoStream;
+        let detectionInterval;
+
+        function startVideo() {
+            navigator.mediaDevices.getUserMedia({ video: {} })
+                .then(stream => {
+                    videoStream = stream;
+                    video.srcObject = stream;
+                })
+                .catch(err => console.error(err));
+        }
+
+        function stopVideo() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+            }
+            clearInterval(detectionInterval);
+            const canvas = document.querySelector('canvas');
+            if(canvas) canvas.remove();
+        }
+
+        video.addEventListener('play', async () => {
+            const labeledFaceDescriptors = await loadLabeledImages();
+            const faceMatcher = new faceapi.FaceMatcher(labeledFaceDescriptors, 0.6);
+
+            const canvas = faceapi.createCanvasFromMedia(video);
+            document.querySelector('.camera-container').append(canvas);
+            const displaySize = { width: video.width, height: video.height };
+            faceapi.matchDimensions(canvas, displaySize);
+
+            detectionInterval = setInterval(async () => {
+                const detections = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptors();
+                const resizedDetections = faceapi.resizeResults(detections, displaySize);
+                
+                canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+                faceapi.draw.drawDetections(canvas, resizedDetections);
+
+                const results = resizedDetections.map(d => faceMatcher.findBestMatch(d.descriptor));
+                results.forEach(result => {
+                    const box = resizedDetections[results.indexOf(result)].detection.box;
+                    const drawBox = new faceapi.draw.DrawBox(box, { label: result.toString() });
+                    drawBox.draw(canvas);
+                    markAttendance(result.label);
+                });
+            }, 200);
+        });
+
+        // This function "trains" the model on the students' faces
+        function loadLabeledImages() {
+            const data = JSON.parse(localStorage.getItem('app_data'));
+            const labels = data.students.map(student => student.name);
+            
+            return Promise.all(
+                labels.map(async label => {
+                    const descriptions = [];
+                    // Assuming one image per student for this demo
+                    const img = await faceapi.fetchImage(images/${label}/1.jpg);
+                    const detections = await faceapi.detectSingleFace(img).withFaceLandmarks().withFaceDescriptor();
+                    if (detections) {
+                        descriptions.push(detections.descriptor);
+                    }
+                    return new faceapi.LabeledFaceDescriptors(label, descriptions);
+                })
+            );
+        }
+
+        // Function to mark attendance if a known student is detected
+        function markAttendance(name) {
+            if (name === 'unknown') return;
+
+            let data = JSON.parse(localStorage.getItem('app_data'));
+            const student = data.students.find(s => s.name === name);
+
+            if (student && student.status !== 'Present') {
+                student.status = 'Present';
+                localStorage.setItem('app_data', JSON.stringify(data));
+                
+                // Log it to the UI
+                const logItem = document.createElement('li');
+                logItem.innerText = ${name} (Roll: ${student.roll}) marked PRESENT at ${new Date().toLocaleTimeString()};
+                logItem.classList.add('present');
+                attendanceLogList.prepend(logItem); // Add to top of the list
+            }
+        }
+    </script>
+</body>
+</html>

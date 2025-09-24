@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>SmartAttend App</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+
+    <style>
+        /* --- Internal Mobile-First CSS --- */
+        
+        :root {
+            --color-background: #11101d;
+            --color-primary: #8a2be2;
+            --color-card-bg: #1d1b31;
+            --color-text: #e0e0e0;
+            --color-text-muted: #8c8c8e;
+            --color-success: #4caf50;
+            --color-warning: #ff9800;
+            --color-danger: #f44336;
+            --card-border-radius: 1rem;
+            --card-padding: 1.2rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            font-size: 14px;
+            /* Add padding to the bottom to avoid content being hidden by the nav bar */
+            padding-bottom: 80px;
+        }
+
+        .container {
+            padding: 0 1rem;
+        }
+
+        h1 { font-size: 1.8rem; font-weight: 600; }
+        h2 { font-size: 1.2rem; }
+        p.subtitle { color: var(--color-text-muted); margin: 0.5rem 0 1.5rem; }
+
+        .material-icons-sharp {
+            vertical-align: middle;
+        }
+        
+        /* --- Header --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 1rem;
+        }
+        
+        header .profile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        header .profile .material-icons-sharp {
+            font-size: 2.5rem;
+            color: var(--color-text-muted);
+        }
+        
+        header .profile-info h4 { font-weight: 500; }
+        header .profile-info small { color: var(--color-text-muted); }
+
+        header .notification-bell {
+            position: relative;
+            font-size: 1.5rem;
+            color: var(--color-text-muted);
+        }
+        header .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: var(--color-danger);
+            color: white;
+            font-size: 0.6rem;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        /* --- Main Content --- */
+        main {
+            padding: 0 1rem;
+        }
+        
+        .card {
+            background-color: var(--color-card-bg);
+            padding: var(--card-padding);
+            border-radius: var(--card-border-radius);
+            margin-bottom: 1rem;
+        }
+        
+        /* Schedule Card */
+        .schedule .schedule-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .schedule .schedule-item:last-child { border-bottom: none; }
+        .schedule .subject { flex-grow: 1; }
+        .schedule .status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .status.present { background-color: rgba(76, 175, 80, 0.2); color: var(--color-success); }
+        .status.upcoming { background-color: rgba(255, 152, 0, 0.2); color: var(--color-warning); }
+
+        /* Alerts Card */
+        .alerts h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .alerts h2 .material-icons-sharp { color: var(--color-danger); }
+        .alerts .alert-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem;
+            margin-top: 0.8rem;
+            border-radius: 0.6rem;
+        }
+        .alert-item p { font-size: 0.85rem; }
+        .alert-item.critical { background-color: rgba(244, 67, 54, 0.15); }
+        .alert-item.info { background-color: rgba(33, 150, 243, 0.15); }
+        .alert-item.success { background-color: rgba(76, 175, 80, 0.15); }
+
+        .alert-item button {
+            background: transparent;
+            border: 1px solid var(--color-text-muted);
+            color: var(--color-text);
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        /* Goal Card */
+        .goal {
+            text-align: center;
+        }
+        .goal .progress-circle {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1rem auto;
+            /* Conic gradient for the progress */
+            background: conic-gradient(var(--color-primary) 72%, var(--color-background) 72%);
+        }
+        .goal .progress-circle::before {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background-color: var(--color-card-bg);
+            border-radius: 50%;
+        }
+        .goal .progress-text {
+            position: relative;
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        /* --- Bottom Navigation --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background-color: var(--color-card-bg);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 100;
+        }
+
+        .bottom-nav a {
+            color: var(--color-text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            height: 100%;
+            transition: color 300ms ease;
+        }
+        
+        .bottom-nav a span {
+            font-size: 1.6rem;
+        }
+        
+        .bottom-nav a p {
+            font-size: 0.7rem;
+            margin-top: 2px;
+        }
+        
+        .bottom-nav a.active {
+            color: var(--color-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="profile">
+            <span class="material-icons-sharp">account_circle</span>
+            <div class="profile-info">
+                <h4>Alex Johnson</h4>
+                <small>Student</small>
+            </div>
+        </div>
+        <div class="notification-bell">
+            <span class="material-icons-sharp">notifications</span>
+            <span class="notification-count">3</span>
+        </div>
+    </header>
+
+    <main>
+        <h1>Dashboard</h1>
+        <p class="subtitle">Here's your attendance overview.</p>
+
+        <div class="card goal">
+            <h2>Monthly Goal</h2>
+            <div class="progress-circle">
+                <div class="progress-text">72%</div>
+            </div>
+            <p>You need <strong>3 more classes</strong> to reach your goal of 75%.</p>
+        </div>
+
+        <div class="card schedule">
+            <h2>Today's Schedule</h2>
+            <div class="schedule-item">
+                <div class="time">09:00</div>
+                <div class="subject">
+                    <h4>Mathematics</h4>
+                    <small>Room 301</small>
+                </div>
+                <span class="status present">Present</span>
+            </div>
+            <div class="schedule-item">
+                <div class="time">10:00</div>
+                <div class="subject">
+                    <h4>Physics</h4>
+                    <small>Lab 2</small>
+                </div>
+                <span class="status present">Present</span>
+            </div>
+            <div class="schedule-item">
+                <div class="time">11:00</div>
+                <div class="subject">
+                    <h4>Chemistry</h4>
+                    <small>Lab 1</small>
+                </div>
+                <span class="status upcoming">Upcoming</span>
+            </div>
+        </div>
+
+        <div class="card alerts">
+            <h2><span class="material-icons-sharp">warning_amber</span> Predictive Alerts</h2>
+            <div class="alert-item critical">
+                <p>Chemistry attendance dropping!</p>
+                <button>Review</button>
+            </div>
+            <div class="alert-item success">
+                <p>Perfect attendance streak: 5 days</p>
+                <button>Continue</button>
+            </div>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="#" class="active">
+            <span class="material-icons-sharp">dashboard</span>
+            <p>Home</p>
+        </a>
+        <a href="#">
+            <span class="material-icons-sharp">analytics</span>
+            <p>Analytics</p>
+        </a>
+        <a href="#">
+            <span class="material-icons-sharp">calendar_month</span>
+            <p>Timetable</p>
+        </a>
+        <a href="#">
+            <span class="material-icons-sharp">emoji_events</span>
+            <p>Awards</p>
+        </a>
+    </nav>
+    
+    <script>
+        // --- Internal JavaScript for Mobile Nav ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.querySelectorAll('.bottom-nav a');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault(); 
+                    
+                    // Remove 'active' class from all links
+                    navLinks.forEach(item => item.classList.remove('active'));
+                    
+                    // Add 'active' class to the clicked link
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

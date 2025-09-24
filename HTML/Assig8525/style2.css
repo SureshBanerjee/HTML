@@ -1,0 +1,24 @@
+.body{
+    background-color: rgb(249, 249, 56);
+    height:1000px;
+    width:1000px;
+
+}
+.static{
+    background-color: rgb(70, 251, 70);
+    height:350px;
+    width:450px;
+    margin-left: 205px;
+    margin-top:50px;
+    text-align:center;
+    position:relative;
+}
+.absolute{
+    position:absolute;
+    height:20px;
+    width:80px;
+    text-align: center;
+    background-color: rgb(251, 6, 6);
+    top:50px;
+    left:213px;
+}

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartAttend - Principal Dashboard</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+
+    <style>
+        /* --- Internal CSS Starts Here --- */
+        
+        /* --- Global Variables --- */
+        :root {
+            --color-background: #171437;
+            --color-primary: #ecd71add;
+            --color-card-bg: #1d1b31;
+            --color-text: #ffffff;
+            --color-text-muted: #8c8c8e;
+            --color-success: #4eca52;
+            --color-warning: #ec8435;
+            --color-danger: #ff1100f2;
+            --color-info: #2196f3;
+            --color-purple: #8a2be2;
+            --color-chart-1: #8a2be2;
+            --color-chart-2: #2196f3;
+            --color-chart-3: #4eca52;
+            --card-border-radius: 1rem;
+            --card-padding: 1.5rem;
+            --box-shadow: 0 4px 20px rgba(61, 149, 193, 0.196);
+        }
+
+        /* --- Base Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            text-decoration: none;
+            list-style: none;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            font-size: 0.9rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: grid;
+            width: 96%;
+            margin: 0 auto;
+            gap: 1.8rem;
+            grid-template-columns: 14rem auto;
+        }
+
+        h1, h2, h3, h4 {
+            font-weight: 500;
+        }
+
+        h1 { font-size: 2.2rem; }
+        h2 { font-size: 1.4rem; }
+        h3 { font-size: 1rem; }
+        p.subtitle { color: var(--color-text-muted); margin-top: 0.5rem; }
+
+        .material-icons-sharp {
+            vertical-align: middle;
+        }
+
+        /* --- Sidebar --- */
+        aside {
+            height: 100vh;
+            background-color: var(--color-card-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+        }
+
+        aside .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1.4rem;
+            padding: 0 1rem;
+        }
+
+        aside .logo {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+        
+        aside .logo h2 { font-weight: 600; }
+        aside .logo span { color: var(--color-primary); }
+
+        aside .sidebar {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            top: 3rem;
+        }
+
+        aside .sidebar a {
+            display: flex;
+            color: var(--color-text-muted);
+            margin-left: 2rem;
+            gap: 1rem;
+            align-items: center;
+            position: relative;
+            height: 3.7rem;
+            transition: all 300ms ease;
+        }
+
+        aside .sidebar a.active {
+            background: linear-gradient(to right, rgba(115, 19, 204, 0.2), rgba(138, 43, 226, 0));
+            color: var(--color-primary);
+            margin-left: 0;
+            border-left: 5px solid var(--color-primary);
+        }
+
+        aside .sidebar a:hover {
+            color: var(--color-primary);
+        }
+
+        .user-profile {
+            padding: 1rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-profile .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* --- Main Content --- */
+        main {
+            margin-top: 1.4rem;
+            padding-right: 2rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.6rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background-color: var(--color-card-bg);
+            padding: var(--card-padding);
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            transition: all 300ms ease;
+        }
+
+        .card:hover {
+            box-shadow: none;
+        }
+
+        .card.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .card.two-thirds {
+            grid-column: span 2;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .card-header .material-icons-sharp {
+            color: var(--color-primary);
+        }
+
+        /* --- Custom Card Styles --- */
+
+        /* Attendance Trends Chart */
+        .attendance-chart { font-family: 'Poppins', sans-serif; }
+        .attendance-chart .axis-line { stroke: var(--color-text-muted); stroke-width: 1; opacity: 0.3; }
+        .attendance-chart .axis-label { fill: var(--color-text-muted); font-size: 0.75rem; }
+        .attendance-chart .bar { transition: all 0.3s ease; }
+        .attendance-chart .bar:hover { opacity: 0.8; }
+        .attendance-chart .bar-1 { fill: var(--color-chart-1); }
+        .attendance-chart .bar-2 { fill: var(--color-chart-2); }
+        .attendance-chart .bar-3 { fill: var(--color-chart-3); }
+        .chart-legend { display: flex; gap: 1.5rem; margin-top: 1rem; }
+        .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
+        .legend-color { width: 12px; height: 12px; border-radius: 3px; }
+
+        /* Engagement Analytics */
+        .engagement-block { margin-top: 1rem; }
+        .engagement-block:first-child { margin-top: 0; }
+        .engagement-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .engagement-item:last-child { border-bottom: none; }
+        .engagement-item .value { font-weight: 600; }
+
+        /* Curriculum Adoption Table */
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        .activity-table th, .activity-table td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .activity-table th {
+            color: var(--color-text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        .activity-table .rate-success { color: var(--color-success); }
+        .activity-table .rate-warning { color: var(--color-warning); }
+
+        /* Teacher Directory Tabs */
+        .tabs { display: flex; gap: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .tab-btn {
+            padding: 0.8rem 1rem;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            color: var(--color-text-muted);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-btn.active {
+            color: var(--color-primary);
+            border-bottom-color: var(--color-primary);
+        }
+        .tab-content { display: none; margin-top: 1rem; }
+        .tab-content.active { display: block; }
+        .teacher-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.8rem 0;
+        }
+        .teacher-item .material-icons-sharp {
+            background-color: rgba(138, 43, 226, 0.2);
+            color: var(--color-purple);
+            padding: 0.5rem;
+            border-radius: 50%;
+        }
+
+        /* System Health */
+        .system-health-item { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; }
+         .system-health-item:last-child { margin-bottom: 0; }
+        .system-health-item .status-ok { color: var(--color-success); font-weight: 500; }
+        .system-health-item .status-check { color: var(--color-warning); font-weight: 500; }
+
+        /* --- Responsive Design --- */
+        @media screen and (max-width: 1200px) {
+            .main-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+             .card.full-width, .card.two-thirds {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media screen and (max-width: 768px) {
+            .container {
+                width: 100%;
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            }
+            aside { display: none; }
+            main { padding-right: 1rem; }
+            .main-content { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <aside>
+            <div class="top">
+                <div class="logo">
+                    <span class="material-icons-sharp">admin_panel_settings</span>
+                    <h2>SHARP</h2>
+                </div>
+            </div>
+            <div class="sidebar">
+                <a href="#" class="active"><span class="material-icons-sharp">dashboard</span><h3>Dashboard</h3></a>
+                <a href="#"><span class="material-icons-sharp">apartment</span><h3>Institutions</h3></a>
+                <a href="#"><span class="material-icons-sharp">groups</span><h3>Teachers</h3></a>
+                <a href="#"><span class="material-icons-sharp">analytics</span><h3>Analytics</h3></a>
+                <a href="#"><span class="material-icons-sharp">health_and_safety</span><h3>System Health</h3></a>
+                <a href="#"><span class="material-icons-sharp">settings</span><h3>Settings</h3></a>
+                <a href="#"><span class="material-icons-sharp">logout</span><h3>Sign Out</h3></a>
+            </div>
+            <div class="user-profile">
+                <div class="profile-info">
+                    <span class="material-icons-sharp">account_circle</span>
+                    <div>
+                        <p>Suresh Banerjee</p>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main>
+            <h1 class="main-header">Welcome, Principal! 👑</h1>
+            <p class="subtitle">Here's the system-wide overview for today, September 23, 2025.</p>
+
+            <div class="main-content">
+                
+                <div class="card two-thirds attendance-trends">
+                    <div class="card-header">
+                        <span class="material-icons-sharp">bar_chart</span>
+                        <h2>Department-Wide Attendance Trends</h2>
+                    </div>
+                    <svg class="attendance-chart" width="100%" height="250" aria-labelledby="chartTitle" role="img">
+                        <title id="chartTitle">Bar chart showing attendance trends</title>
+                        <text x="35" y="15" text-anchor="end" class="axis-label">100%</text>
+                        <line x1="45" y1="10" x2="100%" y2="10" class="axis-line"/>
+                        <text x="35" y="65" text-anchor="end" class="axis-label">75%</text>
+                        <line x1="45" y1="60" x2="100%" y2="60" class="axis-line"/>
+                        <text x="35" y="115" text-anchor="end" class="axis-label">50%</text>
+                        <line x1="45" y1="110" x2="100%" y2="110" class="axis-line"/>
+                        <text x="35" y="165" text-anchor="end" class="axis-label">25%</text>
+                        <line x1="45" y1="160" x2="100%" y2="160" class="axis-line"/>
+                        <line x1="45" y1="210" x2="100%" y2="210" stroke="var(--color-text-muted)" stroke-width="1"/>
+                        
+                        <g>
+                            <rect class="bar bar-1" x="22%" y="30" width="40" height="180" rx="4"><title>Computer Science: 92%</title></rect>
+                            <rect class="bar bar-2" x="52%" y="50" width="40" height="160" rx="4"><title>Physics: 85%</title></rect>
+                            <rect class="bar bar-3" x="82%" y="20" width="40" height="190" rx="4"><title>Medicine: 96%</title></rect>
+                        </g>
+                        <text x="22%" y="230" text-anchor="start" class="axis-label">Comp. Science</text>
+                        <text x="52%" y="230" text-anchor="start" class="axis-label">Physics</text>
+                        <text x="82%" y="230" text-anchor="start" class="axis-label">Medicine</text>
+                    </svg>
+                    <div class="chart-legend">
+                        <div class="legend-item"><span class="legend-color" style="background:var(--color-chart-1)"></span>Comp. Science (92%)</div>
+                        <div class="legend-item"><span class="legend-color" style="background:var(--color-chart-2)"></span>Physics (85%)</div>
+                        <div class="legend-item"><span class="legend-color" style="background:var(--color-chart-3)"></span>Medicine (96%)</div>
+                    </div>
+                </div>
+
+                <div class="card system-health">
+                    <div class="card-header">
+                        <span class="material-icons-sharp">verified_user</span>
+                        <h2>System Health & Security</h2>
+                    </div>
+                    <div class="system-health-item"><span class="material-icons-sharp">sync</span><div><h4>Sync Status</h4><small class="status-ok">All Institutions Synced</small></div></div>
+                    <div class="system-health-item"><span class="material-icons-sharp">gpp_good</span><div><h4>Data Privacy Checks</h4><small class="status-ok">GDPR Compliant</small></div></div>
+                    <div class="system-health-item"><span class="material-icons-sharp">security</span><div><h4>Security Logs</h4><small class="status-check">No new alerts</small></div></div>
+                </div>
+
+                <div class="card full-width curriculum-adoption">
+                    <div class="card-header">
+                         <span class="material-icons-sharp">model_training</span>
+                        <h2>Smart Curriculum Activity Adoption</h2>
+                    </div>
+                    <table class="activity-table">
+                        <thead><tr><th>Department</th><th>Popular Activity</th><th>Completion Rate</th><th>Active Students</th></tr></thead>
+                        <tbody>
+                            <tr><td>Computer Science</td><td>AI Ethics Workshop</td><td class="rate-success">92%</td><td>450</td></tr>
+                            <tr><td>Physics</td><td>Quantum Physics Seminar</td><td class="rate-success">85%</td><td>320</td></tr>
+                            <tr><td>Medicine</td><td>Clinical Simulation Lab</td><td class="rate-success">98%</td><td>550</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card engagement-analytics">
+                     <div class="card-header"><span class="material-icons-sharp">leaderboard</span><h2>Engagement Analytics</h2></div>
+                    <div class="engagement-block">
+                        <h4>Computer Science</h4>
+                        <div class="engagement-item"><small>Free Period Usage (Tech Labs)</small><span class="value" style="color:var(--color-chart-1)">78%</span></div>
+                        <div class="engagement-item"><small>Curriculum Activities</small><span class="value" style="color:var(--color-chart-1)">8/10 Completed</span></div>
+                    </div>
+                    <div class="engagement-block">
+                        <h4>Physics</h4>
+                        <div class="engagement-item"><small>Free Period Usage (Library)</small><span class="value" style="color:var(--color-chart-2)">65%</span></div>
+                        <div class="engagement-item"><small>Curriculum Activities</small><span class="value" style="color:var(--color-chart-2)">7/10 Completed</span></div>
+                    </div>
+                     <div class="engagement-block">
+                        <h4>Medicine</h4>
+                        <div class="engagement-item"><small>Free Period Usage (Study Halls)</small><span class="value" style="color:var(--color-chart-3)">82%</span></div>
+                        <div class="engagement-item"><small>Curriculum Activities</small><span class="value" style="color:var(--color-chart-3)">5/5 Completed</span></div>
+                    </div>
+                </div>
+                
+                 <div class="card educational-growth">
+                    <div class="card-header"><span class="material-icons-sharp">trending_up</span><h2>Educational Growth</h2></div>
+                    <div class="engagement-item"><small>Comp. Science (Avg. Score)</small><span class="value" style="color:var(--color-success)">+4.5% vs Last Sem</span></div>
+                    <div class="engagement-item"><small>Physics (Avg. Score)</small><span class="value" style="color:var(--color-success)">+3.2% vs Last Sem</span></div>
+                    <div class="engagement-item"><small>Medicine (Avg. Score)</small><span class="value" style="color:var(--color-success)">+5.1% vs Last Sem</span></div>
+                </div>
+
+                <div class="card teacher-directory">
+                     <div class="card-header"><span class="material-icons-sharp">badge</span><h2>Teacher Directory</h2></div>
+                    <div class="tabs">
+                        <button class="tab-btn active" data-target="comp-sci">Comp. Science</button>
+                        <button class="tab-btn" data-target="physics">Physics</button>
+                        <button class="tab-btn" data-target="medicine">Medicine</button>
+                    </div>
+                    <div id="comp-sci" class="tab-content active">
+                        <div class="teacher-item"><span class="material-icons-sharp">person</span><div><h4>Dr. Ramesh Verma</h4><small>Head of Computer Science</small></div></div>
+                        <div class="teacher-item"><span class="material-icons-sharp">person</span><div><h4>Prof. Anjali Singh</h4><small>AI & Machine Learning</small></div></div>
+                    </div>
+                    <div id="physics" class="tab-content">
+                        <div class="teacher-item"><span class="material-icons-sharp">person</span><div><h4>Dr. Ishan Chatterjee</h4><small>Head of Physics</small></div></div>
+                        <div class="teacher-item"><span class="material-icons-sharp">person</span><div><h4>Prof. Meera Desai</h4><small>Literature Department</small></div></div>
+                    </div>
+                    <div id="medicine" class="tab-content">
+                        <div class="teacher-item"><span class="material-icons-sharp">person</span><div><h4>Dr. Alok Gupta</h4><small>Dean of Medicine</small></div></div>
+                        <div class="teacher-item"><span class="material-icons-sharp">person</span><div><h4>Dr. Priya Nair</h4><small>Head of Surgery</small></div></div>
+                    </div>
+                </div>
+                
+            </div>
+        </main>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // --- GSAP Animations ---
+            const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+            tl.from("aside .top", { durationy: 0: 1, y: -50, opacit })
+              .from("aside .sidebar a", { duration: 0.8, x: -50, opacity: 0, stagger: 0.1 }, "-=0.5")
+              .from("aside .user-profile", { duration: 0.8, y: 50, opacity: 0 }, "-=0.8")
+              .from(".main-header, .subtitle", { duration: 1, y: -30, opacity: 0, stagger: 0.2 }, "-=0.5")
+              .from(".main-content .card", { duration: 0.8, y: 50, opacity: 0, stagger: 0.15 });
+
+            // --- Teacher Directory Tabs ---
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Remove active class from all buttons and content
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+
+                    // Add active class to the clicked button and its target content
+                    button.classList.add('active');
+                    const targetContent = document.getElementById(button.dataset.target);
+                    if(targetContent) {
+                        targetContent.classList.add('active');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

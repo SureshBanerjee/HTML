@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Automated Face Detection Attendance System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f4f7;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    nav {
+      background: #34495e;
+      padding: 10px;
+      text-align: center;
+    }
+    nav button {
+      background: white;
+      border: none;
+      margin: 5px;
+      padding: 10px 15px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+    .container {
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    label { display: block; margin-top: 8px; }
+    input, select {
+      width: 100%;
+      padding: 6px;
+      margin-top: 4px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button.primary {
+      margin-top: 10px;
+      background: #2ecc71;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    #video {
+      width: 100%;
+      max-height: 240px;
+      background: black;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Automated Attendance System</h1>
+  </header>
+
+  <nav>
+    <button onclick="showSection('login')">Login</button>
+    <button onclick="showSection('registerStudent')">Register Student</button>
+    <button onclick="showSection('attendance')">Mark Attendance</button>
+    <button onclick="showSection('history')">Attendance History</button>
+  </nav>
+
+  <div class="container">
+    <!-- Login Section -->
+    <div id="login" class="card">
+      <h2>Teacher Login</h2>
+      <label>Username</label>
+      <input id="username" type="text">
+      <label>Password</label>
+      <input id="password" type="password">
+      <button class="primary" onclick="login()">Login</button>
+      <p id="loginMsg"></p>
+    </div>
+
+    <!-- Student Registration -->
+    <div id="registerStudent" class="card" style="display:none">
+      <h2>Register Student</h2>
+      <label>Name</label>
+      <input id="studentName" type="text">
+      <label>Roll No</label>
+      <input id="studentRoll" type="text">
+      <label>Class</label>
+      <input id="studentClass" type="text">
+      <label>Subject</label>
+      <input id="studentSubject" type="text">
+      <button class="primary" onclick="registerStudent()">Save Student</button>
+      <p id="regMsg"></p>
+    </div>
+
+    <!-- Attendance Marking -->
+    <div id="attendance" class="card" style="display:none">
+      <h2>Attendance</h2>
+      <video id="video" autoplay></video>
+      <br>
+      <button class="primary" onclick="markAttendance()">Mark Attendance</button>
+      <table id="attendanceTable">
+        <thead>
+          <tr><th>Name</th><th>Roll</th><th>Class</th><th>Subject</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <!-- Attendance History -->
+    <div id="history" class="card" style="display:none">
+      <h2>Attendance History</h2>
+      <table id="historyTable">
+        <thead>
+          <tr><th>Date</th><th>Name</th><th>Roll</th><th>Class</th><th>Subject</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let students = JSON.parse(localStorage.getItem("students") || "[]");
+    let history = JSON.parse(localStorage.getItem("history") || "[]");
+
+    function showSection(id) {
+      document.querySelectorAll(".card").forEach(c => c.style.display = "none");
+      document.getElementById(id).style.display = "block";
+    }
+
+    function login() {
+      const user = document.getElementById("username").value;
+      const pass = document.getElementById("password").value;
+      if (user && pass) {
+        document.getElementById("loginMsg").innerText = "Login successful!";
+      } else {
+        document.getElementById("loginMsg").innerText = "Enter username and password.";
+      }
+    }
+
+    function registerStudent() {
+      const name = document.getElementById("studentName").value;
+      const roll = document.getElementById("studentRoll").value;
+      const cls = document.getElementById("studentClass").value;
+      const subj = document.getElementById("studentSubject").value;
+      if (name && roll && cls && subj) {
+        students.push({name, roll, cls, subj});
+        localStorage.setItem("students", JSON.stringify(students));
+        document.getElementById("regMsg").innerText = "Student saved locally.";
+      } else {
+        document.getElementById("regMsg").innerText = "Fill all details.";
+      }
+    }
+
+    function markAttendance() {
+      const tbody = document.querySelector("#attendanceTable tbody");
+      tbody.innerHTML = "";
+      students.forEach(s => {
+        const row = `<tr>
+          <td>${s.name}</td>
+          <td>${s.roll}</td>
+          <td>${s.cls}</td>
+          <td>${s.subj}</td>
+          <td>Present</td>
+        </tr>`;
+        tbody.innerHTML += row;
+
+        // Save to history
+        history.push({
+          date: new Date().toLocaleString(),
+          ...s
+        });
+      });
+      localStorage.setItem("history", JSON.stringify(history));
+      loadHistory();
+    }
+
+    function loadHistory() {
+      const tbody = document.querySelector("#historyTable tbody");
+      tbody.innerHTML = "";
+      history.forEach(h => {
+        const row = `<tr>
+          <td>${h.date}</td>
+          <td>${h.name}</td>
+          <td>${h.roll}</td>
+          <td>${h.cls}</td>
+          <td>${h.subj}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    // Webcam access (simulated camera for now)
+    const video = document.getElementById("video");
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => { video.srcObject = stream; })
+        .catch(() => { video.style.background = "gray"; });
+    }
+    loadHistory();
+  </script>
+</body>
+</html>

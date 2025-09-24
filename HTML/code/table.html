@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seminar Schedule</title>
+    <style>
+        table, th, td {
+            border: 1px solid black;
+            border-collapse: collapse;
+            padding: 5px;
+            text-align: left;
+        }
+        .highlight {
+            background-color: lightblue;
+        }
+</style>
+</head>
+<body>
+    <h2>Seminar Schedule</h2>
+    <table>
+        <tr>
+            <th>Day</th>
+            <th colspan="2">Schedule</th>
+            <th>Topic</th>
+        </tr>
+        <tr>
+            <th></th>
+            <th>Begin</th>
+            <th>End</th>
+            <th></th>
+        </tr>
+        <tr>
+            <td>Monday</td>
+            <td>8:00 a.m.</td>
+            <td class="highlight">5:00 p.m.</td>
+            <td>Introduction to XML Validity: DTD and Relax NG</td>
+        </tr>
+        <tr>
+            <td rowspan="2">Tuesday</td>
+            <td>8:00 a.m.</td>
+            <td class="highlight">11:00 a.m.</td>
+            <td>XPath</td>
+        </tr>
+        <tr>
+            <td>11:00 a.m.</td>
+            <td class="highlight">2:00 p.m.</td>
+            <td>XSL Transformations</td>
+        </tr>
+        <tr>
+            <td>Wednesday</td>
+            <td>8:00 a.m.</td>
+            <td class="highlight">12:00 p.m.</td>
+            <td>XSL Formatting Objects</td>
+        </tr>
+    </table>
+</body>
+</html>

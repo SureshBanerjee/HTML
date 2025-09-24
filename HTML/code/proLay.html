@@ -1,0 +1,147 @@
+<html >
+<head>
+
+    <title>Portfolio Layout</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+        }
+        body{
+            height: 100%;
+            width: 100%;
+        }
+        .nav{
+            height: 6%;
+            width: 100vw;
+            background-color: pink;
+            display: flex;
+            align-items: center; 
+            justify-content: space-between; 
+        }
+        .navTxt{
+          display: flex;
+          align-items: center;
+          justify-content: center;
+            background-color: #ce6666;
+        }
+      .banner{
+        width: 25%;
+        height: 100%;
+      }
+      .same{
+        width: 18.75%;
+        height: 100%;
+      }
+      .page1{
+        height: 94%;
+        width: 100%;
+        display: flex;     
+      }
+    
+      .row1{
+          height: 100%;
+          width: 20%;
+        background-color: pink;
+      }
+      .row2{
+        height: 100%;
+        width: 60%;
+        background-color: salmon;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: whitesmoke;
+      }
+      .row3{
+        height: 100%;
+        width: 20%;
+        background-color: sandybrown;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 0, 0, 0.979);
+      }
+      .main{
+        height: 30%;
+        background-color: pink;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .text{
+        height: 70%;
+        background-color: skyblue;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color:purple;
+      }
+      .page2{
+        height: 100%;
+        width: 100%;          
+      }
+      .div{
+        float: left;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      .div1{
+        width: 100%;
+        height: 33.33%;
+        background-color: wheat;
+      }
+      .div2{
+        width: 50%;
+        height: 33.33%;
+        background-color: skyblue;
+      }
+      .div3{
+        width: 50%;
+        height: 33.33%;
+        background-color: darkcyan;
+      }
+      .div4{
+        width: 33.33%;
+        height: 33.33%;
+        background-color: salmon;
+      }
+      .div5{
+        width: 33.33%;
+        height: 33.33%;
+        background-color: darkgoldenrod;
+      }
+      .div6{
+        width: 33.33%;
+        height: 33.33%;
+        background-color: plum;
+      }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <h4 class="navTxt banner" style="background-color: grey; color:yellow;" >banner</h4>
+        <h4 class="navTxt home same " style="background-color: rgb(160, 231, 79);  color:red;" >home</h4>
+        <h4 class="navTxt about same" style="background-color: rgba(63, 230, 58, 0.774); color:black;" >about me</h4>
+        <h4 class="navTxt career same" style="background-color: yellowgreen; color:white;" >career</h4>
+        <h4 class="navTxt schooling same" style="color: wheat;">schooling</h4>
+    </div>
+    <div class="page1">
+        <div class="row1">
+            <div class="main"><b>Main Topic</b></div>
+            <div class="text"><b>Text</b></div>
+        </div>
+        <div class="row2"><b>Picture</b></div>
+        <div class="row3"><b>explaning the picture/additional <br> text/(next picture button <br> for portfolio)</b></div>
+    </div>
+    <div class="page2">
+        <div class="div1 div"><b>Content Area 1</b></div>
+        <div class="div2 div"><b>Content Area 2</b></div>
+        <div class="div3 div"><b>Content Area 3</b></div>
+        <div class="div4 div"><b>Content Area 4</b></div>
+        <div class="div5 div"><b>Content Area 5</b></div>
+        <div class="div6 div"><b>Content Area 6</b></div>
+    </div>
+</body>
+</html>

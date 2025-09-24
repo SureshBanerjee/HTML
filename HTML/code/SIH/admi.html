@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        background: #f4f7f9;
+    }
+    .sidebar {
+        width: 250px;
+        background: #1f2937;
+        color: white;
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        padding-top: 20px;
+    }
+    .sidebar a {
+        display: block;
+        padding: 15px;
+        color: white;
+        text-decoration: none;
+    }
+    .sidebar a:hover {
+        background: #374151;
+    }
+    .main {
+        margin-left: 250px;
+        padding: 20px;
+    }
+    .card {
+        background: white;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+        margin-top: 0;
+    }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+        gap: 20px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    table, th, td {
+        border: 1px solid #ddd;
+    }
+    th, td {
+        padding: 8px;
+        text-align: left;
+    }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2 style="text-align:center;">Admin Dashboard</h2>
+    <a href="#attendance">Students Attendance</a>
+    <a href="#performance">Performance Analytics</a>
+    <a href="#engagement">Engagement Analytics</a>
+    <a href="#reports">Reports</a>
+</div>
+
+<div class="main">
+    <!-- Attendance Section -->
+    <div id="attendance" class="card">
+        <h2>Students Attendance</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Class</th>
+                    <th>Dept</th>
+                    <th>Attendance %</th>
+                </tr>
+            </thead>
+            <tbody id="attendanceData">
+                <!-- JS will populate -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Performance Section -->
+    <div id="performance" class="card">
+        <h2>Performance Analytics</h2>
+        <div id="performanceChart" style="height:300px; background:#e5e7eb; border-radius:10px; display:flex; align-items:center; justify-content:center;">
+            Chart Placeholder (State/Block Wise)
+        </div>
+    </div>
+
+    <!-- Engagement Analytics -->
+    <div id="engagement" class="card">
+        <h2>Engagement Analytics</h2>
+        <div class="grid">
+            <div style="background:#e0f7fa; padding:15px; border-radius:10px;">
+                <h3>Class-wise Engagement</h3>
+                <p>Data / Chart</p>
+            </div>
+            <div style="background:#ffe0b2; padding:15px; border-radius:10px;">
+                <h3>Dept-wise Engagement</h3>
+                <p>Data / Chart</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Sample attendance data
+const students = [
+    { name: "John Doe", class: "10", dept: "Science", attendance: 92 },
+    { name: "Jane Smith", class: "11", dept: "Arts", attendance: 88 },
+    { name: "Alice Johnson", class: "12", dept: "Commerce", attendance: 95 }
+];
+
+const attendanceTable = document.getElementById('attendanceData');
+students.forEach(student => {
+    const row = document.createElement('tr');
+    row.innerHTML = `<td>${student.name}</td><td>${student.class}</td><td>${student.dept}</td><td>${student.attendance}%</td>`;
+    attendanceTable.appendChild(row);
+});
+</script>
+
+</body>
+</html>

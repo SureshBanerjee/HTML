@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absentee Alert System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple animation for new items */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-slate-900">Absentee Alert System</h1>
+            <p class="text-slate-600 mt-2">Manage student attendance and notify parents via WhatsApp.</p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <!-- Left Column: Controls & Student Form -->
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-xl font-semibold mb-4 border-b pb-2">Controls & Settings</h2>
+                
+                <!-- Absent Limit Setting -->
+                <div class="mb-6">
+                    <label for="absent-limit" class="block text-sm font-medium text-slate-700 mb-1">Set Absent Day Limit</label>
+                    <input type="number" id="absent-limit" value="3" class="w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition">
+                </div>
+
+                <!-- Add Student Form -->
+                <h3 class="text-lg font-semibold mb-4">Add New Student</h3>
+                <form id="add-student-form" class="space-y-4">
+                    <div>
+                        <label for="student-name" class="block text-sm font-medium text-slate-700">Student Name</label>
+                        <input type="text" id="student-name" placeholder="e.g., Priya" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition">
+                    </div>
+                    <div>
+                        <label for="parent-number" class="block text-sm font-medium text-slate-700">Parent's WhatsApp Number</label>
+                        <input type="text" id="parent-number" placeholder="+919876543210" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition">
+                    </div>
+                    <div>
+                        <label for="absent-days" class="block text-sm font-medium text-slate-700">Total Absent Days</label>
+                        <input type="number" id="absent-days" value="0" min="0" required class="mt-1 w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition">
+                    </div>
+                    <button type="submit" class="w-full bg-sky-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 transition duration-150 ease-in-out">
+                        Add Student
+                    </button>
+                </form>
+            </div>
+
+            <!-- Right Column: Student List -->
+            <div class="bg-white p-6 rounded-lg shadow-md">
+                <h2 class="text-xl font-semibold mb-4 border-b pb-2">Student List</h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="p-3 font-semibold text-slate-600">Roll</th>
+                                <th class="p-3 font-semibold text-slate-600">Name</th>
+                                <th class="p-3 font-semibold text-slate-600">Absent Days</th>
+                                <th class="p-3 font-semibold text-slate-600">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-table-body">
+                            <!-- Student rows will be injected here by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Action Button and Results -->
+        <div class="mt-8 text-center">
+            <button id="check-absences-btn" class="bg-emerald-600 text-white font-bold py-3 px-8 rounded-md hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition duration-150 ease-in-out text-lg shadow-lg">
+                Generate Absentee Report
+            </button>
+        </div>
+        
+        <!-- Results Section -->
+        <div id="results-container" class="mt-8 bg-white p-6 rounded-lg shadow-md hidden">
+            <h2 class="text-xl font-semibold mb-4 border-b pb-2">Notifications to Send</h2>
+            <div id="results-list" class="space-y-4">
+                <!-- Notification links will be injected here -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // DOM element references
+        const studentForm = document.getElementById('add-student-form');
+        const studentNameInput = document.getElementById('student-name');
+        const parentNumberInput = document.getElementById('parent-number');
+        const absentDaysInput = document.getElementById('absent-days');
+        const studentTableBody = document.getElementById('student-table-body');
+        const absentLimitInput = document.getElementById('absent-limit');
+        const checkAbsencesBtn = document.getElementById('check-absences-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const resultsList = document.getElementById('results-list');
+
+        // Initial student data, converted from the Python script
+        let students = [
+            { roll: 1, name: "Rahul", parentNumber: "+918327274133", absentDays: 4 },
+            { roll: 2, name: "Priya", parentNumber: "+919876543210", absentDays: 2 },
+            { roll: 3, name: "Amit", parentNumber: "+919112233445", absentDays: 1 },
+        ];
+
+        /**
+         * Renders the list of students into the HTML table.
+         */
+        function renderStudentList() {
+            studentTableBody.innerHTML = ''; // Clear existing table rows
+            if (students.length === 0) {
+                studentTableBody.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-slate-500">No students added yet.</td></tr>`;
+                return;
+            }
+            students.forEach((student, index) => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-slate-200 hover:bg-slate-50';
+                row.innerHTML = `
+                    <td class="p-3">${student.roll}</td>
+                    <td class="p-3 font-medium">${student.name}</td>
+                    <td class="p-3">${student.absentDays}</td>
+                    <td class="p-3">
+                        <button class="text-red-500 hover:text-red-700 font-semibold" data-index="${index}">Remove</button>
+                    </td>
+                `;
+                studentTableBody.appendChild(row);
+            });
+        }
+
+        /**
+         * Handles the form submission to add a new student.
+         */
+        function handleAddStudent(event) {
+            event.preventDefault();
+            const name = studentNameInput.value.trim();
+            const parentNumber = parentNumberInput.value.trim();
+            const absentDays = parseInt(absentDaysInput.value, 10);
+            
+            if (name && parentNumber && !isNaN(absentDays)) {
+                const newRoll = students.length > 0 ? Math.max(...students.map(s => s.roll)) + 1 : 1;
+                students.push({
+                    roll: newRoll,
+                    name,
+                    parentNumber,
+                    absentDays
+                });
+                renderStudentList();
+                studentForm.reset();
+                absentDaysInput.value = 0; // Reset number input
+            } else {
+                alert('Please fill out all fields correctly.');
+            }
+        }
+        
+        /**
+         * Handles the removal of a student from the list.
+         */
+        function handleRemoveStudent(event) {
+            if (event.target.tagName === 'BUTTON' && event.target.dataset.index) {
+                const index = parseInt(event.target.dataset.index, 10);
+                students.splice(index, 1); // Remove the student from the array
+                renderStudentList();
+            }
+        }
+
+        /**
+         * Checks for students who have exceeded the absent limit and generates WhatsApp links.
+         */
+        function checkAbsences() {
+            const absentLimit = parseInt(absentLimitInput.value, 10);
+            resultsList.innerHTML = '';
+            
+            const absentees = students.filter(student => student.absentDays > absentLimit);
+
+            if (absentees.length === 0) {
+                resultsList.innerHTML = `<p class="text-slate-600 text-center">No students have exceeded the absence limit of ${absentLimit} days.</p>`;
+            } else {
+                absentees.forEach(student => {
+                    const message = `Dear Parent, this is a reminder from the school. Your child, ${student.name}, has been absent for ${student.absentDays} days. Please ensure regular attendance for your child's progress. Thank you.`;
+                    
+                    // Sanitize phone number (remove non-digits) and encode message for URL
+                    const sanitizedNumber = student.parentNumber.replace(/\D/g, '');
+                    const encodedMessage = encodeURIComponent(message);
+                    
+                    const whatsappUrl = `https://wa.me/${sanitizedNumber}?text=${encodedMessage}`;
+
+                    const notificationCard = document.createElement('div');
+                    notificationCard.className = 'fade-in flex items-center justify-between p-4 bg-slate-100 rounded-md';
+                    notificationCard.innerHTML = `
+                        <div>
+                            <p class="font-semibold text-slate-800">${student.name}</p>
+                            <p class="text-sm text-slate-500">Absent for ${student.absentDays} days. Notifying ${student.parentNumber}.</p>
+                        </div>
+                        <a href="${whatsappUrl}" target="_blank" class="bg-green-500 text-white font-semibold py-2 px-4 rounded-md hover:bg-green-600 transition duration-150 ease-in-out whitespace-nowrap">
+                            Send Message
+                        </a>
+                    `;
+                    resultsList.appendChild(notificationCard);
+                });
+            }
+            
+            resultsContainer.classList.remove('hidden');
+        }
+
+        // --- Event Listeners ---
+        studentForm.addEventListener('submit', handleAddStudent);
+        studentTableBody.addEventListener('click', handleRemoveStudent);
+        checkAbsencesBtn.addEventListener('click', checkAbsences);
+
+        // --- Initial Call ---
+        // Render the initial list of students when the page loads.
+        document.addEventListener('DOMContentLoaded', renderStudentList);
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartAttend Dashboard</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Sharp" rel="stylesheet">
+
+    <style>
+        /* --- Internal CSS Starts Here --- */
+        
+        /* --- Global Variables --- */
+        :root {
+            --color-background: #11101d;
+            --color-primary: #8a2be2;
+            --color-card-bg: #1d1b31;
+            --color-text: #e0e0e0;
+            --color-text-muted: #8c8c8e;
+            --color-success: #4caf50;
+            --color-warning: #ff9800;
+            --color-danger: #f44336;
+            --color-info: #2196f3;
+            --card-border-radius: 1rem;
+            --card-padding: 1.5rem;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        /* --- Base Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            text-decoration: none;
+            list-style: none;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            font-size: 0.9rem;
+        }
+
+        .container {
+            display: grid;
+            width: 96%;
+            margin: 0 auto;
+            gap: 1.8rem;
+            grid-template-columns: 14rem auto;
+        }
+
+        h1, h2, h3, h4 {
+            font-weight: 500;
+        }
+
+        h1 { font-size: 2.2rem; }
+        h2 { font-size: 1.4rem; }
+        h3 { font-size: 1rem; }
+        p.subtitle { color: var(--color-text-muted); margin-top: 0.5rem; }
+
+        .material-icons-sharp {
+            vertical-align: middle;
+        }
+
+        /* --- Sidebar --- */
+        aside {
+            height: 100vh;
+            background-color: var(--color-card-bg);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        aside .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1.4rem;
+            padding: 0 1rem;
+        }
+
+        aside .logo {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        aside .logo h2 {
+            font-weight: 600;
+        }
+
+        aside .sidebar {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            position: relative;
+            top: 3rem;
+        }
+
+        aside .sidebar a {
+            display: flex;
+            color: var(--color-text-muted);
+            margin-left: 2rem;
+            gap: 1rem;
+            align-items: center;
+            position: relative;
+            height: 3.7rem;
+            transition: all 300ms ease;
+        }
+
+        aside .sidebar a.active {
+            background: linear-gradient(to right, rgba(138, 43, 226, 0.2), rgba(138, 43, 226, 0));
+            color: var(--color-primary);
+            margin-left: 0;
+            border-left: 5px solid var(--color-primary);
+        }
+
+        aside .sidebar a.active::before {
+            content: '';
+            width: 6px;
+            height: 100%;
+            background: var(--color-primary);
+        }
+
+        aside .sidebar a:hover {
+            color: var(--color-primary);
+        }
+
+        aside .sidebar .notification-count {
+            background-color: var(--color-danger);
+            color: white;
+            padding: 2px 8px;
+            font-size: 0.7rem;
+            border-radius: 0.8rem;
+        }
+
+        .user-profile {
+            padding: 1rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-profile .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* --- Main Content --- */
+        main {
+            margin-top: 1.4rem;
+            padding-right: 2rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.6rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background-color: var(--color-card-bg);
+            padding: var(--card-padding);
+            border-radius: var(--card-border-radius);
+            box-shadow: var(--box-shadow);
+            transition: all 300ms ease;
+        }
+
+        .card:hover {
+            box-shadow: none;
+        }
+
+        /* Schedule Card */
+        .schedule .schedule-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .schedule .schedule-item:last-child {
+            border-bottom: none;
+        }
+        .schedule .subject { flex-grow: 1; }
+        .schedule .status {
+            padding: 0.4rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .status.present { background-color: rgba(76, 175, 80, 0.2); color: var(--color-success); }
+        .status.upcoming { background-color: rgba(255, 152, 0, 0.2); color: var(--color-warning); }
+
+        /* Alerts Card */
+        .alerts h2 .material-icons-sharp { color: var(--color-danger); }
+        .alerts .alert-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            margin-top: 1rem;
+            border-radius: 0.8rem;
+        }
+        .alert-item.critical { background-color: rgba(244, 67, 54, 0.15); }
+        .alert-item.info { background-color: rgba(33, 150, 243, 0.15); }
+        .alert-item.success { background-color: rgba(76, 175, 80, 0.15); }
+
+        .alert-item button {
+            background: transparent;
+            border: 1px solid var(--color-text-muted);
+            color: var(--color-text);
+            padding: 0.4rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+        }
+
+        /* Achievement Card */
+        .achievements h2 .material-icons-sharp { color: #ffd700; }
+        .achievements .achievement-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .achievement-item {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 0.8rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* Goal Card */
+        .goal {
+            position: relative;
+            margin-top: 1.6rem;
+        }
+        .goal .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        .goal .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #8a2be2, #c788f3);
+            border-radius: 5px;
+        }
+        .goal span {
+            position: absolute;
+            right: var(--card-padding);
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        /* System Status Card */
+        .system-status {
+            margin-top: 1.6rem;
+        }
+        .system-status .status-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+        .system-status .status-item:last-child {
+            margin-bottom: 0;
+        }
+        .system-status .status-item .material-icons-sharp {
+            font-size: 2rem;
+            padding: 0.5rem;
+            border-radius: 50%;
+        }
+        .system-status .status-item:nth-child(1) .material-icons-sharp { background-color: rgba(138, 43, 226, 0.2); color: #c788f3; }
+        .system-status .status-item:nth-child(2) .material-icons-sharp { background-color: rgba(33, 150, 243, 0.2); color: #64b5f6; }
+        .system-status .status-item:nth-child(3) .material-icons-sharp { background-color: rgba(76, 175, 80, 0.2); color: #81c784; }
+
+        .status-active {
+            color: var(--color-success);
+            font-weight: 500;
+        }
+
+        /* --- Responsive Design --- */
+        @media screen and (max-width: 768px) {
+            .container {
+                width: 100%;
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            }
+            aside {
+                display: none; /* Hide sidebar on small screens for simplicity */
+            }
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <aside>
+            <div class="top">
+                <div class="logo">
+                    <span class="material-icons-sharp">school</span>
+                    <h2>SmartAttend</h2>
+                </div>
+            </div>
+            <div class="sidebar">
+                <a href="#" class="active">
+                    <span class="material-icons-sharp">dashboard</span>
+                    <h3>Dashboard</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">checklist</span>
+                    <h3>Attendance</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">analytics</span>
+                    <h3>Analytics</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">calendar_month</span>
+                    <h3>Timetable</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">emoji_events</span>
+                    <h3>Achievements</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">notifications</span>
+                    <h3>Notifications</h3>
+                    <span class="notification-count">3</span>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">settings</span>
+                    <h3>Settings</h3>
+                </a>
+                <a href="#">
+                    <span class="material-icons-sharp">logout</span>
+                    <h3>Sign Out</h3>
+                </a>
+            </div>
+            <div class="user-profile">
+                <div class="profile-info">
+                    <span class="material-icons-sharp">account_circle</span>
+                    <div>
+                        <p>Alex Johnson</p>
+                        <small>Student</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main>
+            <h1>Welcome back, Alex! 👋</h1>
+            <p class="subtitle">Here's your attendance overview for today.</p>
+
+            <div class="main-content">
+                <div class="column left">
+                    <div class="card schedule">
+                        <h2>Today's Schedule</h2>
+                        <div class="schedule-item">
+                            <div class="time">09:00</div>
+                            <div class="subject">
+                                <h4>Mathematics</h4>
+                                <small>Room 301</small>
+                            </div>
+                            <span class="status present">present</span>
+                        </div>
+                        <div class="schedule-item">
+                            <div class="time">10:00</div>
+                            <div class="subject">
+                                <h4>Physics</h4>
+                                <small>Lab 2</small>
+                            </div>
+                            <span class="status present">present</span>
+                        </div>
+                        <div class="schedule-item">
+                            <div class="time">11:00</div>
+                            <div class="subject">
+                                <h4>Chemistry</h4>
+                                <small>Lab 1</small>
+                            </div>
+                            <span class="status upcoming">upcoming</span>
+                        </div>
+                        <div class="schedule-item">
+                            <div class="time">12:00</div>
+                            <div class="subject">
+                                <h4>Biology</h4>
+                                <small>Room 205</small>
+                            </div>
+                            <span class="status upcoming">upcoming</span>
+                        </div>
+                    </div>
+
+                    <div class="card alerts">
+                        <h2><span class="material-icons-sharp">warning_amber</span> Predictive Alerts</h2>
+                        <div class="alert-item critical">
+                            <p>Chemistry attendance dropping below 75%</p>
+                            <button>Review</button>
+                        </div>
+                        <div class="alert-item info">
+                            <p>3 more classes needed for monthly goal</p>
+                            <button>Track</button>
+                        </div>
+                        <div class="alert-item success">
+                            <p>Perfect attendance streak: 5 days</p>
+                            <button>Continue</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="column right">
+                    <div class="card achievements">
+                        <h2><span class="material-icons-sharp">emoji_events</span> Achievement Center</h2>
+                        <div class="achievement-grid">
+                            <div class="achievement-item">Perfect Week</div>
+                            <div class="achievement-item">Early Bird</div>
+                            <div class="achievement-item">Consistency King</div>
+                            <div class="achievement-item">Subject Master</div>
+                        </div>
+                    </div>
+
+                    <div class="card goal">
+                        <h2>Attendance Goal</h2>
+                        <p>You need 3 more classes to reach 75%</p>
+                        <div class="progress-bar">
+                            <div class="progress" style="width: 72%;"></div>
+                        </div>
+                        <span>72%</span>
+                    </div>
+
+                     <div class="card system-status">
+                        <div class="status-item">
+                            <span class="material-icons-sharp">fingerprint</span>
+                            <div>
+                                <h4>Biometric Auth</h4>
+                                <small class="status-active">Active & Secure</small>
+                            </div>
+                        </div>
+                         <div class="status-item">
+                            <span class="material-icons-sharp">location_on</span>
+                            <div>
+                                <h4>Geo-Fencing</h4>
+                                <small class="status-active">Location Verified</small>
+                            </div>
+                        </div>
+                        <div class="status-item">
+                            <span class="material-icons-sharp">enhanced_encryption</span>
+                            <div>
+                                <h4>Data Security</h4>
+                                <small class="status-active">GDPR Compliant</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        // --- Internal JavaScript Starts Here ---
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const sidebarLinks = document.querySelectorAll('.sidebar a');
+
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    // Prevent default anchor behavior
+                    e.preventDefault(); 
+                    
+                    // Remove 'active' class from all links
+                    sidebarLinks.forEach(item => item.classList.remove('active'));
+                    
+                    // Add 'active' class to the clicked link
+                    this.classList.add('active');
+                    
+                    // In a real application, you would load different content here
+                    // For example: loadDashboard(), loadAnalytics(), etc.
+                    console.log(Mapsd to ${this.querySelector('h3').textContent});
+                });
+            });
+        });
+    </script>
+</body>
+</html>
